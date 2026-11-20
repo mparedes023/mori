@@ -51,7 +51,7 @@ export default function ShelfScreen({ route, navigation }) {
             style={styles.bookCard}
             onPress={() =>
               navigation.navigate('BookDetails', {
-                bookId: item.id,
+                bookId: item,
               })
             }
           >
