@@ -8,6 +8,8 @@ import AuthScreen from './src/screens/auth/AuthScreen';
 import TabNavigator from './src/navigation/TabNavigator';
 import BookDetailsScreen from './src/screens/search/BookDetailsScreen';
 import HomeScreen from './src/screens/home/HomeScreen';
+import MysteryMatchQuizScreen from './src/screens/home/MysteryMatchQuizScreen';
+
 import { UserProvider } from './src/context/UserContext';
 import {
   useFonts,
@@ -39,6 +41,7 @@ export default function App() {
           <Stack.Screen name="AccountCreation" component={AccountCreationScreen} />
           <Stack.Screen name="BookDetails" component={BookDetailsScreen} />
           <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="MysteryMatchQuizScreen" component={MysteryMatchQuizScreen} />
 
         </Stack.Navigator>          
         <View style={styles.headerWrapper} pointerEvents="box-none">
