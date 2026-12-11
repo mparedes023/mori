@@ -83,7 +83,16 @@ export default function ProfileScreen() {
         <Text style={styles.usernameReceipt}>
           @{userData?.username || userData?.name?.replace(/\s+/g, '').toUpperCase() || 'USERNAME'}
         </Text>
-        <Text style={styles.receiptSubHeader}>MEMBER SINCE: NOV 2026</Text>
+        <Text style={styles.receiptSubHeader}>  
+          MEMBER SINCE: {
+          userData?.memberSince?.toDate
+            ? userData.memberSince.toDate().toLocaleDateString('en-CA', {
+                month: 'long',
+                year: 'numeric',
+              }).toUpperCase()
+            : '---'
+        }
+        </Text>
 
         <View style={styles.dashedLine} />
 
@@ -98,7 +107,7 @@ export default function ProfileScreen() {
             <Text style={styles.bookCategoryTitle}>BOOKS READ</Text>
             <Text style={styles.bookCategoryTitle}>TO BE READ (TBR)</Text>
             <Text style={styles.bookCategoryTitle}>CURRENTLY READING</Text>
-            <Text style={styles.bookCategoryTitle}>ULTIME FAVOURITES</Text>
+            <Text style={styles.bookCategoryTitle}>FAVOURITES</Text>
             <Text style={styles.bookCategoryTitle}>PAGES TURNED</Text>
             <Text style={styles.bookCategoryTitle}>COULD NOT FINISH</Text>
           </View>
