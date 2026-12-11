@@ -12,6 +12,7 @@ import MysteryMatchQuizScreen from './src/screens/home/MysteryMatchQuizScreen';
 
 import { Provider } from 'react-redux';
 import store from './src/store/store';
+import LibraryLoader from './src/components/LibraryLoader';
 
 import { UserProvider } from './src/context/UserContext';
 import {
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <Provider store={store}>
       <UserProvider>
+        <LibraryLoader />
         <NavigationContainer>
 
           <SafeAreaView style={styles.safeArea}>
