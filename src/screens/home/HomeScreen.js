@@ -44,7 +44,7 @@ function getGreeting() {
 }
 
 export default function HomeScreen({ navigation }) {
-  const { user } = useUser();
+  const { userData } = useUser();
 
   const books = useSelector(state => state.books.books);
   const loading = useSelector(state => state.books.loading);
@@ -66,7 +66,7 @@ export default function HomeScreen({ navigation }) {
     userData?.username ||
     'Reader';
 
-  const yearlyGoal = Number(user?.yearlyGoal) || 0;
+  const yearlyGoal = Number(userData?.yearlyGoal) || 0;
   const currentYear = new Date().getFullYear();
 
   // Organize books into shelves //
