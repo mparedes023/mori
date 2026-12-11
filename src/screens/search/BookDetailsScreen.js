@@ -1,489 +1,867 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   ScrollView,
+  Image,
   Pressable,
+  TextInput,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+
+import { Feather, FontAwesome } from '@expo/vector-icons';
+import { useSelector, useDispatch } from 'react-redux';
+import { useUser } from '../../context/UserContext';
 import { theme } from '../../constants/theme';
 
-export default function BookDetailsScreen({ route, navigation }) {
-  // Get the selected book from navigation
-  const book = route.params?.book || {};
+import {
+  saveBookToLibrary,
+  editLibraryBook,
+  removeLibraryBook,
+} from '../../store/actions';
 
-  const [readingStatus, setReadingStatus] = useState(
-    book.status || 'To Be Read'
-  );
+const MAROON = '#572D35';
+const ORANGE = '#D87939';
 
-  const [addedToShelf, setAddedToShelf] = useState(
-    Boolean(book.status)
-  );
+const statuses = [
+  'To Be Read',
+  'Currently Reading',
+  'Already Read',
+  'Did Not Finish',
+];
 
-  // Book information
-  const title = book.title || 'Unknown Title';
+export default function BookDetailsScreen({ navigation, route }) {
+  const dispatch = useDispatch();
+  const { user } = useUser();
 
-  const author = Array.isArray(book.authors)
-    ? book.authors.join(', ')
-    : book.author || 'Unknown Author';
+  const books = useSelector(state => state.books.books);
+  const loading = useSelector(state => state.books.loading);
 
-  const thumbnail = book.thumbnail;
-  const description = book.description || 'No description available.';
-  const totalPages = Number(book.pageCount) || 0;
-  const pagesRead = Number(book.pagesRead) || 0;
-  const publisher = book.publisher || 'Unknown';
-  const publishedDate = book.publishedDate || 'Unknown';
+  const selectedBook = route.params?.book;
+  const bookId = route.params?.bookId || selectedBook?.id;
 
-  const genres = Array.isArray(book.genres)
-    ? book.genres
-    : [];
+  const savedBook = books.find(item => item.id === bookId);
 
-  // Rating
-  const rating = Math.min(5, Math.max(0, Number(book.rating) || 0));
-  const ratingsCount = book.ratingsCount || 0;
-  const filledStars = Math.round(rating);
+  const book = savedBook || selectedBook;
+  const isSaved = !!savedBook;
 
-  // Reading progress
+  const [pageInput, setPageInput] = useState('');
+  const [totalPagesInput, setTotalPagesInput] = useState('');
+  const [showStatuses, setShowStatuses] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  // Update page input when reading progress changes
+  useEffect(() => {
+    setPageInput(String(savedBook?.currentPage || 0));
+  }, [savedBook?.currentPage, bookId]);
+
+  // Add book to library
+  const handleSave = async () => {
+    if (!user) {
+      Alert.alert('Please log in to save books.');
+      return;
+    }
+
+    if (saving || loading) return;
+
+    setSaving(true);
+
+    try {
+      const success = await dispatch(
+        saveBookToLibrary(user.uid, book)
+      );
+
+      if (success) {
+        Alert.alert('Book added to To Be Read.');
+      } else {
+        Alert.alert('Unable to save book.');
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Update a saved book
+  const updateBook = async (updates) => {
+    if (!user || !isSaved || saving || loading) {
+      return false;
+    }
+
+    setSaving(true);
+
+    try {
+      const success = await dispatch(
+        editLibraryBook(user.uid, bookId, updates)
+      );
+
+      if (!success) {
+        Alert.alert('Unable to update book.');
+      }
+
+      return success;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Change reading status
+  const handleStatus = async (status) => {
+    const updates = {
+      status: status,
+    };
+
+    if (status === 'Already Read') {
+      updates.completedDate = new Date().toISOString();
+
+      if (book.pageCount > 0) {
+        updates.currentPage = book.pageCount;
+      }
+    } else {
+      updates.completedDate = null;
+    }
+
+    const success = await updateBook(updates);
+
+    if (success) {
+      setShowStatuses(false);
+    }
+  };
+
+  // Add or remove favorite
+  const handleFavorite = () => {
+    if (!isSaved) {
+      Alert.alert('Add this book to your library first.');
+      return;
+    }
+
+    updateBook({
+      isFavorite: !savedBook.isFavorite,
+    });
+  };
+
+  // Update personal rating
+  const handleRating = (rating) => {
+    updateBook({
+      rating: rating,
+    });
+  };
+
+  // Update total pages
+  const handleTotalPages = async () => {
+    const pages = Number(totalPagesInput);
+
+    if (!Number.isInteger(pages) || pages <= 0) {
+      Alert.alert('Please enter a valid total page count.');
+      return;
+    }
+
+    if (pages < (savedBook?.currentPage || 0)) {
+      Alert.alert('Total pages cannot be less than your current page.');
+      return;
+    }
+
+    const success = await updateBook({
+      pageCount: pages,
+    });
+
+    if (success) {
+      setTotalPagesInput('');
+      Alert.alert('Total pages updated.');
+    }
+  };
+
+  // Update reading progress
+  const handleProgress = async () => {
+    const page = Number(pageInput);
+
+    if (
+      pageInput.trim() === '' ||
+      !Number.isInteger(page) ||
+      page < 0
+    ) {
+      Alert.alert('Please enter a valid page number.');
+      return;
+    }
+
+    if (book.pageCount > 0 && page > book.pageCount) {
+      Alert.alert(
+        `Page number cannot exceed ${book.pageCount}.`
+      );
+      return;
+    }
+
+    const updates = {
+      currentPage: page,
+    };
+
+    if (book.pageCount > 0 && page === book.pageCount) {
+      updates.status = 'Already Read';
+      updates.completedDate = new Date().toISOString();
+    } else if (page > 0) {
+      updates.status = 'Currently Reading';
+      updates.completedDate = null;
+    } else {
+      updates.status = 'To Be Read';
+      updates.completedDate = null;
+    }
+
+    const success = await updateBook(updates);
+
+    if (success) {
+      Alert.alert('Reading progress updated.');
+    }
+  };
+
+  // Remove book from library
+  const handleRemove = () => {
+    Alert.alert(
+      'Remove Book',
+      'Are you sure you want to remove this book from your library?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            if (!user || saving || loading) return;
+
+            setSaving(true);
+
+            try {
+              const success = await dispatch(
+                removeLibraryBook(user.uid, bookId)
+              );
+
+              if (success) {
+                navigation.goBack();
+              } else {
+                Alert.alert('Unable to remove book.');
+              }
+            } finally {
+              setSaving(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  // Handle loading and missing books
+  if (!book) {
+    return (
+      <View style={styles.emptyContainer}>
+        {loading ? (
+          <ActivityIndicator size="large" color={MAROON} />
+        ) : (
+          <>
+            <Text style={styles.message}>
+              Book not found.
+            </Text>
+
+            <Pressable onPress={() => navigation.goBack()}>
+              <Text style={styles.backText}>Go Back</Text>
+            </Pressable>
+          </>
+        )}
+      </View>
+    );
+  }
+
+  const authors =
+    book.authors?.join(', ') ||
+    book.author ||
+    'Unknown Author';
+
+  const categories = book.categories || book.genres || [];
+
+  const currentPage = savedBook?.currentPage || 0;
+  const totalPages = book.pageCount || 0;
+
   const progress = totalPages > 0
-    ? Math.min(100, Math.max(0, Math.round((pagesRead / totalPages) * 100)))
+    ? Math.min(
+      Math.round((currentPage / totalPages) * 100),
+      100
+    )
     : 0;
 
-  const statuses = [
-    'To Be Read',
-    'Currently Reading',
-    'Already Read',
-    'Did Not Finish',
-  ];
-
   return (
-    <View style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      {/* Back and favorite buttons */}
+      <View style={styles.topRow}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          style={styles.iconButton}
+        >
+          <Feather
+            name="arrow-left"
+            size={25}
+            color={MAROON}
+          />
+        </Pressable>
 
-        {/* Back Button and Title */}
-        <View style={styles.pageHeader}>
-          <Pressable
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
+        <Pressable
+          onPress={handleFavorite}
+          disabled={saving || loading}
+          style={styles.iconButton}
+        >
+          <FontAwesome
+            name={savedBook?.isFavorite ? 'heart' : 'heart-o'}
+            size={25}
+            color={MAROON}
+          />
+        </Pressable>
+      </View>
+
+      {/* Book information */}
+      <View style={styles.bookInfo}>
+        {book.thumbnail ? (
+          <Image
+            source={{ uri: book.thumbnail }}
+            style={styles.cover}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={[styles.cover, styles.placeholder]}>
             <Feather
-              name="chevron-left"
-              size={30}
-              color="#251C1B"
+              name="book-open"
+              size={35}
+              color={MAROON}
             />
-          </Pressable>
+          </View>
+        )}
 
-          <Text style={styles.pageTitle}>
-            Book Details
+        <View style={styles.details}>
+          <Text style={styles.title}>
+            {book.title}
           </Text>
-        </View>
 
-        {/* Book Cover and Information */}
-        <View style={styles.bookSection}>
-          {thumbnail ? (
-            <Image
-              source={{ uri: thumbnail }}
-              style={styles.bookCover}
-              resizeMode="cover"
-            />
-          ) : (
-            <View style={styles.placeholderCover}>
-              <Feather
-                name="book"
-                size={40}
-                color="#57304F"
-              />
-            </View>
+          <Text style={styles.author}>
+            {authors}
+          </Text>
+
+          <Text style={styles.infoText}>
+            {totalPages > 0
+              ? `${totalPages} pages`
+              : 'Page count unavailable'}
+          </Text>
+
+          {categories.length > 0 && (
+            <Text style={styles.infoText}>
+              {categories.join(', ')}
+            </Text>
           )}
 
-          <View style={styles.bookInfo}>
-            <Text style={styles.bookTitle}>
-              {title}
+          {book.publishedDate && (
+            <Text style={styles.infoText}>
+              Published: {book.publishedDate}
+            </Text>
+          )}
+
+          <Pressable
+            style={[
+              styles.primaryButton,
+              isSaved && styles.savedButton,
+            ]}
+            onPress={handleSave}
+            disabled={isSaved || saving || loading}
+          >
+            <Feather
+              name={isSaved ? 'check' : 'bookmark'}
+              size={17}
+              color={isSaved ? MAROON : '#FFFFFF'}
+            />
+
+            <Text
+              style={[
+                styles.buttonText,
+                isSaved && styles.savedButtonText,
+              ]}
+            >
+              {isSaved ? 'In Your Library' : 'Add to Library'}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {saving && (
+        <ActivityIndicator
+          size="small"
+          color={MAROON}
+          style={styles.loader}
+        />
+      )}
+
+      {/* Library management */}
+      {isSaved && (
+        <>
+          {/* Reading status */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              Reading Status
             </Text>
 
-            <Text style={styles.author}>
-              {author}
+            <Pressable
+              style={styles.statusButton}
+              disabled={saving || loading}
+              onPress={() => setShowStatuses(!showStatuses)}
+            >
+              <Text style={styles.statusText}>
+                {savedBook.status || 'To Be Read'}
+              </Text>
+
+              <Feather
+                name={showStatuses ? 'chevron-up' : 'chevron-down'}
+                size={20}
+                color={MAROON}
+              />
+            </Pressable>
+
+            {showStatuses && (
+              <View style={styles.statusOptions}>
+                {statuses.map(status => (
+                  <Pressable
+                    key={status}
+                    disabled={saving || loading}
+                    onPress={() => handleStatus(status)}
+                    style={[
+                      styles.statusOption,
+                      savedBook.status === status &&
+                      styles.selectedStatus,
+                    ]}
+                  >
+                    <Text style={styles.statusText}>
+                      {status}
+                    </Text>
+
+                    {savedBook.status === status && (
+                      <Feather
+                        name="check"
+                        size={17}
+                        color={MAROON}
+                      />
+                    )}
+                  </Pressable>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* Reading progress */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              Reading Progress
             </Text>
 
-            {/* Genres */}
-            <View style={styles.genreRow}>
-              {genres.slice(0, 2).map((genre, index) => (
-                <View style={styles.genreTag} key={index}>
-                  <Text style={styles.genreText}>
-                    {genre}
+            {totalPages === 0 && (
+              <View style={styles.totalPagesSection}>
+                <Text style={styles.infoText}>
+                  Total page count unavailable. Enter the number
+                  of pages in your copy.
+                </Text>
+
+                <Text style={styles.inputLabel}>
+                  Total Pages
+                </Text>
+
+                <TextInput
+                  style={styles.pageInput}
+                  value={totalPagesInput}
+                  onChangeText={setTotalPagesInput}
+                  keyboardType="number-pad"
+                  placeholder="Enter total pages"
+                  placeholderTextColor="#977F87"
+                  editable={!saving && !loading}
+                />
+
+                <Pressable
+                  style={styles.primaryButton}
+                  onPress={handleTotalPages}
+                  disabled={saving || loading}
+                >
+                  <Text style={styles.buttonText}>
+                    Save Total Pages
                   </Text>
-                </View>
+                </Pressable>
+              </View>
+            )}
+
+            <View style={styles.progressRow}>
+              <Text style={styles.infoText}>
+                {currentPage} of {totalPages || '?'} pages
+              </Text>
+
+              {totalPages > 0 && (
+                <Text style={styles.infoText}>
+                  {progress}%
+                </Text>
+              )}
+            </View>
+
+            {totalPages > 0 && (
+              <View style={styles.progressBar}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    { width: `${progress}%` },
+                  ]}
+                />
+              </View>
+            )}
+
+            <Text style={styles.inputLabel}>
+              Current page
+            </Text>
+
+            <TextInput
+              style={styles.pageInput}
+              value={pageInput}
+              onChangeText={setPageInput}
+              keyboardType="number-pad"
+              placeholder="Enter page number"
+              placeholderTextColor="#977F87"
+              editable={!saving && !loading}
+            />
+
+            <Pressable
+              style={styles.primaryButton}
+              onPress={handleProgress}
+              disabled={saving || loading}
+            >
+              <Text style={styles.buttonText}>
+                Update Progress
+              </Text>
+            </Pressable>
+          </View>
+
+          {/* Personal rating */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              Your Rating
+            </Text>
+
+            <View style={styles.starsRow}>
+              {[1, 2, 3, 4, 5].map(star => (
+                <Pressable
+                  key={star}
+                  disabled={saving || loading}
+                  onPress={() => handleRating(star)}
+                >
+                  <FontAwesome
+                    name={
+                      star <= (savedBook.rating || 0)
+                        ? 'star'
+                        : 'star-o'
+                    }
+                    size={30}
+                    color={ORANGE}
+                  />
+                </Pressable>
               ))}
             </View>
 
-            {/* Rating */}
-            <View style={styles.ratingRow}>
-              <Text style={styles.stars}>
-                <Text style={styles.filledStars}>
-                  {'★'.repeat(filledStars)}
-                </Text>
-                {'★'.repeat(5 - filledStars)}
-              </Text>
-
-              <Text style={styles.ratingText}>
-                {rating} ({ratingsCount})
-              </Text>
-            </View>
-
-            {/* Add to Shelf Button */}
-            <Pressable
-              style={styles.shelfButton}
-              onPress={() => setAddedToShelf(!addedToShelf)}
-            >
-              <Text style={styles.shelfButtonText}>
-                {addedToShelf ? 'Added to Shelf' : 'Add to Shelf'}
-              </Text>
-            </Pressable>
+            <Text style={styles.ratingText}>
+              {savedBook.rating > 0
+                ? `${savedBook.rating} out of 5 stars`
+                : 'Tap a star to rate this book'}
+            </Text>
           </View>
-        </View>
+        </>
+      )}
 
-        {/* Reading Status */}
+      {/* Book description */}
+      <View style={styles.descriptionSection}>
         <Text style={styles.sectionTitle}>
-          Reading Status
+          About This Book
         </Text>
 
-        <View style={styles.statusRow}>
-          {statuses.map((status) => (
-            <Pressable
-              key={status}
-              style={[
-                styles.statusButton,
-                readingStatus === status && styles.selectedStatus,
-              ]}
-              onPress={() => setReadingStatus(status)}
-            >
-              <Text style={styles.statusText}>
-                {status}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        {/* Reading Progress */}
-        <Text style={styles.sectionTitle}>
-          Your Progress
+        <Text style={styles.description}>
+          {book.description || 'No description available.'}
         </Text>
+      </View>
 
-        <Text style={styles.pagesText}>
-          {pagesRead}/{totalPages} Pages
-        </Text>
-
-        <View style={styles.progressRow}>
-          <View style={styles.progressBar}>
-            <View
-              style={[
-                styles.progressFill,
-                { width: `${progress}%` },
-              ]}
-            />
-          </View>
-
-          <Text style={styles.progressText}>
-            {progress}%
-          </Text>
-        </View>
-
-        {/* Overview */}
-        <Text style={styles.sectionTitle}>
-          Overview
-        </Text>
-
-        <Text style={styles.overviewText}>
-          {description}
-        </Text>
-
-        <View style={styles.divider} />
-
-        {/* Additional Book Details */}
-        <View style={styles.detailRow}>
+      {/* Remove book */}
+      {isSaved && (
+        <Pressable
+          style={styles.removeButton}
+          onPress={handleRemove}
+          disabled={saving || loading}
+        >
           <Feather
-            name="book-open"
-            size={27}
-            color="#251C1B"
+            name="trash-2"
+            size={18}
+            color="#A33D3D"
           />
-          <Text style={styles.detailText}>
-            <Text style={styles.detailLabel}>Pages: </Text>
-            {totalPages || 'Unknown'}
-          </Text>
-        </View>
 
-        <View style={styles.detailRow}>
-          <Feather
-            name="calendar"
-            size={27}
-            color="#251C1B"
-          />
-          <Text style={styles.detailText}>
-            <Text style={styles.detailLabel}>Published: </Text>
-            {publishedDate}
+          <Text style={styles.removeText}>
+            Remove from Library
           </Text>
-        </View>
-
-        <View style={styles.detailRow}>
-          <Feather
-            name="home"
-            size={27}
-            color="#251C1B"
-          />
-          <Text style={styles.detailText}>
-            <Text style={styles.detailLabel}>Publisher: </Text>
-            {publisher}
-          </Text>
-        </View>
-
-        <View style={styles.detailRow}>
-          <Feather
-            name="layers"
-            size={27}
-            color="#251C1B"
-          />
-          <Text style={styles.detailText}>
-            <Text style={styles.detailLabel}>Genres: </Text>
-            {genres.length > 0
-              ? genres.join(', ')
-              : 'Unknown'}
-          </Text>
-        </View>
-
-      </ScrollView>
-    </View>
+        </Pressable>
+      )}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#97B7D0',
+    backgroundColor: '#F8F2EE',
   },
 
-  scrollContent: {
-    paddingHorizontal: 22,
-    paddingTop: 100,
-    paddingBottom: 60,
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 50,
+    paddingBottom: 120,
   },
 
-  pageHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 35,
-  },
-
-  backButton: {
-    marginRight: 15,
-  },
-
-  pageTitle: {
-    fontFamily: theme.fonts.bold,
-    fontSize: 25,
-    color: '#251C1B',
-  },
-
-  bookSection: {
-    flexDirection: 'row',
-    marginBottom: 35,
-  },
-
-  bookCover: {
-    width: 140,
-    height: 185,
-    borderRadius: 7,
-    marginRight: 15,
-  },
-
-  placeholderCover: {
-    width: 140,
-    height: 185,
-    backgroundColor: '#D9D9D9',
-    borderRadius: 7,
+  emptyContainer: {
+    flex: 1,
+    backgroundColor: '#F8F2EE',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 15,
+  },
+
+  message: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 14,
+    color: MAROON,
+  },
+
+  backText: {
+    fontFamily: theme.fonts.medium,
+    color: MAROON,
+    marginTop: 15,
+    textDecorationLine: 'underline',
+  },
+
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+  },
+
+  iconButton: {
+    backgroundColor: '#F0DFE2',
+    padding: 10,
+    borderRadius: 25,
   },
 
   bookInfo: {
-    flex: 1,
-    paddingTop: 5,
+    flexDirection: 'row',
+    gap: 16,
+    marginBottom: 25,
   },
 
-  bookTitle: {
+  cover: {
+    width: 120,
+    height: 180,
+    borderRadius: 8,
+    backgroundColor: '#E8C5D4',
+  },
+
+  placeholder: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  details: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+
+  title: {
     fontFamily: theme.fonts.bold,
-    fontSize: 17,
-    color: '#251C1B',
+    fontSize: 20,
+    color: MAROON,
+    marginBottom: 8,
   },
 
   author: {
     fontFamily: theme.fonts.medium,
     fontSize: 13,
-    color: '#251C1B',
-    marginTop: 3,
-    marginBottom: 12,
-  },
-
-  genreRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    color: '#977F87',
     marginBottom: 10,
-    gap: 5,
   },
 
-  genreTag: {
-    backgroundColor: '#D9D9D9',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 6,
-  },
-
-  genreText: {
-    fontFamily: theme.fonts.medium,
-    fontSize: 9,
-    color: '#251C1B',
-  },
-
-  ratingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    marginBottom: 15,
-  },
-
-  stars: {
-    fontSize: 16,
-    color: '#251C1B',
-  },
-
-  filledStars: {
-    color: '#FF3131',
-  },
-
-  ratingText: {
+  infoText: {
     fontFamily: theme.fonts.regular,
-    fontSize: 10,
-    color: '#251C1B',
-    marginLeft: 5,
+    fontSize: 11,
+    color: MAROON,
+    marginBottom: 5,
   },
 
-  shelfButton: {
-    backgroundColor: '#251C1B',
+  primaryButton: {
+    flexDirection: 'row',
+    backgroundColor: MAROON,
     paddingVertical: 12,
     paddingHorizontal: 10,
-    borderRadius: 25,
+    borderRadius: 10,
+    justifyContent: 'center',
     alignItems: 'center',
+    gap: 7,
+    marginTop: 12,
   },
 
-  shelfButtonText: {
+  buttonText: {
     fontFamily: theme.fonts.medium,
     fontSize: 11,
     color: '#FFFFFF',
+    textAlign: 'center',
+  },
+
+  savedButton: {
+    backgroundColor: '#EACDD1',
+  },
+
+  savedButtonText: {
+    color: MAROON,
+  },
+
+  section: {
+    backgroundColor: '#F0DFE2',
+    padding: 16,
+    borderRadius: 15,
+    marginBottom: 18,
   },
 
   sectionTitle: {
     fontFamily: theme.fonts.bold,
-    fontSize: 20,
-    color: '#251C1B',
-    marginBottom: 15,
-  },
-
-  statusRow: {
-    flexDirection: 'row',
-    gap: 7,
-    marginBottom: 40,
+    fontSize: 16,
+    color: MAROON,
+    marginBottom: 14,
   },
 
   statusButton: {
-    flex: 1,
-    minHeight: 60,
-    backgroundColor: '#D9D9D9',
-    borderRadius: 7,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 3,
-  },
-
-  selectedStatus: {
-    borderWidth: 2,
-    borderColor: '#F59B52',
+    backgroundColor: '#F8F2EE',
+    padding: 13,
+    borderRadius: 10,
   },
 
   statusText: {
     fontFamily: theme.fonts.medium,
-    fontSize: 9,
-    color: '#251C1B',
-    textAlign: 'center',
+    fontSize: 12,
+    color: MAROON,
   },
 
-  pagesText: {
-    fontFamily: theme.fonts.bold,
-    fontSize: 12,
-    color: '#251C1B',
-    textAlign: 'right',
-    marginBottom: 8,
+  statusOptions: {
+    marginTop: 8,
+    backgroundColor: '#F8F2EE',
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+
+  statusOption: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 13,
+  },
+
+  selectedStatus: {
+    backgroundColor: '#EACDD1',
   },
 
   progressRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 40,
+    justifyContent: 'space-between',
+    marginBottom: 6,
   },
 
   progressBar: {
-    flex: 1,
-    height: 20,
-    backgroundColor: '#D9D9D9',
-    borderRadius: 20,
+    height: 9,
+    backgroundColor: '#D6BFCB',
+    borderRadius: 10,
     overflow: 'hidden',
+    marginBottom: 16,
   },
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#49002F',
-    borderRadius: 20,
+    backgroundColor: MAROON,
+    borderRadius: 10,
   },
 
-  progressText: {
-    fontFamily: theme.fonts.bold,
-    fontSize: 13,
-    color: '#251C1B',
+  inputLabel: {
+    fontFamily: theme.fonts.medium,
+    fontSize: 11,
+    color: MAROON,
+    marginBottom: 7,
   },
 
-  overviewText: {
+  pageInput: {
+    backgroundColor: '#F8F2EE',
+    borderWidth: 1,
+    borderColor: '#D6BFCB',
+    borderRadius: 10,
+    padding: 12,
     fontFamily: theme.fonts.regular,
-    fontSize: 14,
-    lineHeight: 23,
-    color: '#251C1B',
-    marginBottom: 20,
+    fontSize: 13,
+    color: MAROON,
   },
 
-  divider: {
-    height: 1,
-    backgroundColor: '#D9D9D9',
+  starsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 15,
+    marginVertical: 8,
+  },
+
+  ratingText: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 11,
+    color: MAROON,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+
+  descriptionSection: {
+    marginTop: 5,
     marginBottom: 25,
   },
 
-  detailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 22,
-    gap: 15,
-  },
-
-  detailText: {
+  description: {
     fontFamily: theme.fonts.regular,
     fontSize: 12,
-    color: '#251C1B',
-    flex: 1,
+    lineHeight: 22,
+    color: MAROON,
   },
 
-  detailLabel: {
-    fontFamily: theme.fonts.bold,
+  removeButton: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#A33D3D',
+    borderRadius: 10,
+    padding: 14,
   },
+
+  removeText: {
+    fontFamily: theme.fonts.medium,
+    fontSize: 12,
+    color: '#A33D3D',
+  },
+
+  loader: {
+    marginBottom: 15,
+  },
+
+  totalPagesSection: {
+  marginBottom: 20,
+  paddingBottom: 15,
+  borderBottomWidth: 1,
+  borderBottomColor: '#D6BFCB',
+},
 });
