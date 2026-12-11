@@ -16,6 +16,9 @@ export default function EditProfileScreen() {
   // profile information
   const [name, setName] = useState(userData?.name || '');
   const [bio, setBio] = useState(userData?.bio || '');
+  const [favouriteGenre, setFavouriteGenre] = useState(userData?.favouriteGenre || '');
+  const [currentlyReading, setCurrentlyReading] = useState(userData?.currentlyReading || '');
+
 
   const [imageUri, setImageUri] = useState(
     userData?.photoURL || null
@@ -89,7 +92,10 @@ export default function EditProfileScreen() {
       await updateUserData({
         name: name.trim(),
         bio: bio.trim(),
+        favouriteGenre: favouriteGenre.trim(),
+        currentlyReading: currentlyReading.trim(),
         photoURL: photoURL,
+
       });
 
       navigation.goBack();
@@ -139,10 +145,25 @@ export default function EditProfileScreen() {
           style={[styles.input, styles.bioInput]}
           multiline
         />
+
+        <TextInput
+          placeholder="Tell us your favourite book genre..."
+          value={favouriteGenre}
+          onChangeText={setFavouriteGenre}
+          style={[styles.input, styles.favouriteGenreInput]}
+          multiline
+        />
+        <TextInput
+          placeholder="What are you currently reading..."
+          value={currentlyReading}
+          onChangeText={setCurrentlyReading}
+          style={[styles.input, styles.currentlyReadingInput]}
+          multiline
+        />
       </View>
 
  
- 
+
       <TouchableOpacity
         style={styles.saveButton}
         onPress={saveProfile}

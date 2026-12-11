@@ -88,8 +88,8 @@ export default function ProfileScreen() {
           </View>
         </View>
         <View style={styles.dashedLine} />
-        <Text style={styles.genre}>FAVOURITE GENRE: SCI-FI</Text>
-        <Text style={styles.currentRead}>CURRENTLY READING: THE LOST SYMBOL</Text>
+        <Text style={styles.genre}>FAVOURITE GENRE: {userData?.favouriteGenre?.toUpperCase() || '---'}</Text>
+        <Text style={styles.currentRead}>CURRENTLY READING: {userData?.currentlyReading?.toUpperCase() || '---'}</Text>
         <View style={styles.dashedLine} />
         <View style={styles.viewContainer}>
           <TouchableOpacity style={styles.viewLibrariesButton} onPress={()=>navigation.navigate('Home')}><Text style={styles.viewLibrariesText}>VIEW MY LIBRARIES →</Text></TouchableOpacity>
