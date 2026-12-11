@@ -1,10 +1,19 @@
-import { ScrollView, View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { ScrollView, View, Text, Image, ActivityIndicator,StyleSheet, TouchableOpacity } from 'react-native';
 import { theme } from '../../constants/theme';
+import {useNavigation} from '@react-navigation/native';
+import { useUser } from '../../context/UserContext';
+export default function ProfileScreen() {
+  const navigation=useNavigation();
+  const { userData, loading } = useUser();
 
-export default function ProfileScreen({ navigation }) {
-  const goToLibraries = () => {
-    navigation.navigate('Home');
-  };
+
+  if (loading) {
+  return (
+    <View style={styles.screen}>
+      <ActivityIndicator size="large" />
+    </View>
+  );
+}
   return (
 
     <ScrollView
@@ -16,22 +25,38 @@ export default function ProfileScreen({ navigation }) {
 
 
       <View style={styles.topRow}>
-        <TouchableOpacity style={styles.editProfileButton} activeOpacity={0.8}>
+        <TouchableOpacity style={styles.editProfileButton} activeOpacity={0.8} onPress={()=>navigation.navigate('EditProfileScreen')}>
           <Text style={styles.editProfileText}>EDIT PROFILE</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.userBox}>
-        <Image source={require('../../../assets/melody.jpg')}
-          style={styles.userImage} ></Image>
-        <Text style={styles.username}>Elle</Text>
-        <Text style={styles.description}>Tell the community a little about yourself! Share your interests, what you're reading, or your favorite book. Tap "Edit Profile" to make this space yours.</Text>
+
+      <Image
+        source={
+          userData?.photoURL
+            ? { uri: userData.photoURL }
+            : require('../../../assets/melody.jpg')
+        }
+        style={styles.userImage}
+      />
+      
+        <Text style={styles.username}>
+          {userData?.name || 'Your Name'}
+        </Text>
+        <Text style={styles.description}>
+
+          {userData?.bio ||
+            'Tell the community a little about yourself! Share your interests, what you’re reading, or your favorite book. Tap "Edit Profile" to make this space yours.'}
+        </Text>
         <Text style={styles.stars}>☆★☆</Text>
       </View>
 
       {/* reading receipt portion */}
       <View style={styles.solidLine}>
         <Text style={styles.receiptHeaderTitle}>MORI ARCHIVE DEPARTMENT</Text>
-        <Text style={styles.usernameReceipt}>@ELL3SMELLS</Text>
+        <Text style={styles.usernameReceipt}>
+          @{userData?.username || userData?.name?.replace(/\s+/g, '').toUpperCase() || 'USERNAME'}
+        </Text>
         <Text style={styles.receiptSubHeader}>MEMBER SINCE: NOV 2026</Text>
 
         <View style={styles.dashedLine} />
@@ -63,11 +88,11 @@ export default function ProfileScreen({ navigation }) {
           </View>
         </View>
         <View style={styles.dashedLine} />
-        <Text style={styles.genre}>FAVOURITE GENRE: SCI-FI</Text>
-        <Text style={styles.currentRead}>CURRENTLY READING: THE LOST SYMBOL</Text>
+        <Text style={styles.genre}>FAVOURITE GENRE: {userData?.favouriteGenre?.toUpperCase() || '---'}</Text>
+        <Text style={styles.currentRead}>CURRENTLY READING: {userData?.currentlyReading?.toUpperCase() || '---'}</Text>
         <View style={styles.dashedLine} />
         <View style={styles.viewContainer}>
-          <TouchableOpacity style={styles.viewLibrariesButton} onPress={goToLibraries}><Text style={styles.viewLibrariesText}>VIEW MY LIBRARIES →</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.viewLibrariesButton} onPress={()=>navigation.navigate('Home')}><Text style={styles.viewLibrariesText}>VIEW MY LIBRARIES →</Text></TouchableOpacity>
         </View>
       </View>
 
