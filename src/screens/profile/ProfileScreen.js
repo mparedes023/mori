@@ -2,11 +2,37 @@ import { ScrollView, View, Text, Image, ActivityIndicator,StyleSheet, TouchableO
 import { theme } from '../../constants/theme';
 import {useNavigation} from '@react-navigation/native';
 import { useUser } from '../../context/UserContext';
+
+import { useSelector } from 'react-redux';
 export default function ProfileScreen() {
   const navigation=useNavigation();
   const { userData, loading } = useUser();
+  const books = useSelector(state => state.books.books);
+  // calculate library statistics
+  const booksRead = books.filter(
+    book => book.status === 'Already Read'
+  ).length;
 
+  const booksToRead = books.filter(
+    book => book.status === 'To Be Read'
+  ).length;
 
+  const currentlyReading = books.filter(
+    book => book.status === 'Currently Reading'
+  ).length;
+
+  const favourites = books.filter(
+    book => book.isFavorite === true
+  ).length;
+
+  const pagesTurned = books.reduce(
+    (total, book) => total + (Number(book.currentPage) || 0),
+    0
+  );
+
+  const couldNotFinish = books.filter(
+    book => book.status === 'Did Not Finish'
+  ).length;
   if (loading) {
   return (
     <View style={styles.screen}>
@@ -77,19 +103,20 @@ export default function ProfileScreen() {
             <Text style={styles.bookCategoryTitle}>COULD NOT FINISH</Text>
           </View>
 
-          <View style={styles.readingStats}>
-            <Text style={styles.readingStatNumber}>123</Text>
-            <Text style={styles.readingStatNumber}>124</Text>
-            <Text style={styles.readingStatNumber}>146</Text>
-            <Text style={styles.readingStatNumber}>123</Text>
-            <Text style={styles.readingStatNumber}>24</Text>
-            <Text style={styles.readingStatNumber}>14</Text>
+        <View style={styles.readingStats}>
+          <Text style={styles.readingStatNumber}>{booksRead}</Text>
+          <Text style={styles.readingStatNumber}>{booksToRead}</Text>
+          <Text style={styles.readingStatNumber}>{currentlyReading}</Text>
+          <Text style={styles.readingStatNumber}>{favourites}</Text>
+          <Text style={styles.readingStatNumber}>{pagesTurned}</Text>
+          <Text style={styles.readingStatNumber}>{couldNotFinish}</Text>
+        </View>
 
-          </View>
+
         </View>
         <View style={styles.dashedLine} />
         <Text style={styles.genre}>FAVOURITE GENRE: {userData?.favouriteGenre?.toUpperCase() || '---'}</Text>
-        <Text style={styles.currentRead}>CURRENTLY READING: {userData?.currentlyReading?.toUpperCase() || '---'}</Text>
+        <Text style={styles.currentRead}>FAVOURITE BOOK: {userData?.favouriteBook?.toUpperCase() || '---'}</Text>
         <View style={styles.dashedLine} />
         <View style={styles.viewContainer}>
           <TouchableOpacity style={styles.viewLibrariesButton} onPress={()=>navigation.navigate('Home')}><Text style={styles.viewLibrariesText}>VIEW MY LIBRARIES →</Text></TouchableOpacity>
