@@ -10,9 +10,20 @@ import {
   Image,
   FlatList,
   Keyboard,
+  Alert,
 } from 'react-native';
 import { Feather, FontAwesome } from '@expo/vector-icons';
 import { theme } from '../../constants/theme';
+
+import { useSelector, useDispatch } from 'react-redux';
+import { useUser } from '../../context/UserContext';
+
+import { searchBooks as fetchGoogleBooks } from '../../services/booksApi';
+
+import {
+  saveBookToLibrary,
+  removeLibraryBook,
+} from '../../store/actions';
 
 const MAROON = '#572D35';
 const ORANGE = '#D87939';
@@ -52,6 +63,15 @@ export default function SearchScreen({ navigation }) {
   const recentScrollRef = useRef(null);
   const requestNumber = useRef(0);
 
+  const dispatch = useDispatch();
+  const { user } = useUser();
+
+  const savedBooks = useSelector(state => state.books.books);
+  const libraryLoading = useSelector(state => state.books.loading);
+
+  const [bookmarkLoading, setBookmarkLoading] = useState(false);
+  const bookmarkBusy = useRef(false);
+
   // Show swipe hints only when more items are hidden
   const canScrollRecent =
     recentWidth > 0 &&
@@ -61,28 +81,8 @@ export default function SearchScreen({ navigation }) {
     genreWidth > 0 &&
     genreContentWidth > genreWidth + genreOffset + 5;
 
-  // Convert Google Books data into MORI's book format
-  const formatBook = (item) => {
-    const info = item.volumeInfo || {};
-
-    return {
-      id: item.id,
-      title: info.title || 'Unknown Title',
-      author: info.authors?.join(', ') || 'Unknown Author',
-      thumbnail: (
-        info.imageLinks?.thumbnail ||
-        info.imageLinks?.smallThumbnail ||
-        ''
-      ).replace('http://', 'https://'),
-      description: info.description || '',
-      pageCount: info.pageCount || 0,
-      genres: info.categories || [],
-      publisher: info.publisher || 'Unknown',
-      publishedDate: info.publishedDate || 'Unknown',
-      rating: info.averageRating ?? null,
-      ratingsCount: info.ratingsCount ?? 0,
-      pagesRead: 0,
-    };
+  const isBookSaved = (bookId) => {
+    return savedBooks.some(book => book.id === bookId);
   };
 
   // Save a recent search
@@ -139,35 +139,8 @@ export default function SearchScreen({ navigation }) {
     setError('');
 
     try {
-      const API_KEY =
-        process.env.EXPO_PUBLIC_GOOGLE_BOOKS_API_KEY;
+      const results = await fetchGoogleBooks(term);
 
-      let url =
-        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(term)}&maxResults=40&printType=books`;
-
-      if (API_KEY) {
-        url += `&key=${encodeURIComponent(API_KEY)}`;
-      }
-
-      const response = await fetch(url);
-
-      if (!response.ok) {
-        throw new Error(
-          `Google Books API error: ${response.status}`
-        );
-      }
-
-      const data = await response.json();
-
-      const results = (data.items || [])
-        .map(formatBook)
-        .filter(
-          (book) =>
-            book.title !== 'Unknown Title' &&
-            book.thumbnail !== ''
-        );
-
-      // Ignore results from older searches
       if (currentRequest === requestNumber.current) {
         setBooks(results);
       }
@@ -193,6 +166,72 @@ export default function SearchScreen({ navigation }) {
       requestNumber.current += 1;
     };
   }, []);
+
+  // Save or remove a book
+  const handleBookmark = async (book) => {
+    if (!user) {
+      Alert.alert('Please log in to save books.');
+      return;
+    }
+
+    if (libraryLoading || bookmarkBusy.current) {
+      return;
+    }
+
+    const changeBookmark = async (remove) => {
+      if (bookmarkBusy.current) return;
+
+      bookmarkBusy.current = true;
+      setBookmarkLoading(true);
+
+      try {
+        if (remove) {
+          const success = await dispatch(
+            removeLibraryBook(user.uid, book.id)
+          );
+
+          if (!success) {
+            Alert.alert('Unable to remove book.');
+          }
+        } else {
+          const success = await dispatch(
+            saveBookToLibrary(user.uid, book)
+          );
+
+          if (success) {
+            Alert.alert('Book added to To Be Read.');
+          } else {
+            Alert.alert('Unable to save book.');
+          }
+        }
+      } catch (error) {
+      Alert.alert('Unable to update your library.');
+    } finally {
+        bookmarkBusy.current = false;
+        setBookmarkLoading(false);
+      }
+    };
+
+    if (isBookSaved(book.id)) {
+      Alert.alert(
+        'Remove Book',
+        'Do you want to remove this book from your library?',
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
+          },
+          {
+            text: 'Remove',
+            style: 'destructive',
+            onPress: () => changeBookmark(true),
+          },
+        ]
+      );
+    } else {
+      await changeBookmark(false);
+    }
+  };
 
   // Search by title, author, or keyword
   const handleSearch = () => {
@@ -285,13 +324,21 @@ export default function SearchScreen({ navigation }) {
           resizeMode="cover"
         />
 
-        <View style={styles.bookmarkButton}>
-          <Feather
-            name="bookmark"
+        <Pressable
+          style={styles.bookmarkButton}
+          disabled={bookmarkLoading || libraryLoading}
+          hitSlop={8}
+          onPress={(event) => {
+            event.stopPropagation();
+            handleBookmark(item);
+          }}
+        >
+          <FontAwesome
+            name={isBookSaved(item.id) ? 'bookmark' : 'bookmark-o'}
             size={22}
             color={MAROON}
           />
-        </View>
+        </Pressable>
       </View>
 
       {/* Book title */}
@@ -307,7 +354,7 @@ export default function SearchScreen({ navigation }) {
         style={styles.bookAuthor}
         numberOfLines={1}
       >
-        {item.author}
+        {item.authors?.join(', ') || 'Unknown Author'}
       </Text>
 
       {/* Ratings only appear when Google provides them */}
@@ -343,6 +390,7 @@ export default function SearchScreen({ navigation }) {
     <View style={styles.container}>
       <FlatList
         data={books}
+        extraData={{ savedBooks, bookmarkLoading, libraryLoading }}
         keyExtractor={(item) => item.id}
         numColumns={2}
         columnWrapperStyle={styles.bookRow}
@@ -533,7 +581,7 @@ export default function SearchScreen({ navigation }) {
                     style={[
                       styles.genreButton,
                       selectedGenre === genre &&
-                        styles.selectedGenre,
+                      styles.selectedGenre,
                     ]}
                     onPress={() => handleGenre(genre)}
                   >
@@ -542,14 +590,14 @@ export default function SearchScreen({ navigation }) {
                         genre === 'Romance'
                           ? 'heart'
                           : genre === 'Mystery'
-                          ? 'search'
-                          : genre === 'Fantasy'
-                          ? 'star'
-                          : genre === 'Horror'
-                          ? 'moon'
-                          : genre === 'Thriller'
-                          ? 'zap'
-                          : 'book-open'
+                            ? 'search'
+                            : genre === 'Fantasy'
+                              ? 'star'
+                              : genre === 'Horror'
+                                ? 'moon'
+                                : genre === 'Thriller'
+                                  ? 'zap'
+                                  : 'book-open'
                       }
                       size={22}
                       color={MAROON}
@@ -609,7 +657,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     paddingTop: 45,
-    paddingBottom: 80,
+    paddingBottom: 120,
   },
 
   title: {
