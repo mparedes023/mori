@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   ImageBackground,
   ScrollView,
@@ -13,6 +14,9 @@ import { useFocusEffect } from '@react-navigation/native';
 
 import ShelfCard from '../../components/ShelfCard';
 import { theme } from '../../constants/theme';
+
+import { useSelector } from 'react-redux';
+import { useUser } from '../../context/UserContext';
 
 // Shelf illustrations //
 const shelfImages = {
@@ -39,11 +43,13 @@ function getGreeting() {
   }
 }
 
-export default function HomeScreen({
-  navigation,
-  user = null,
-  books = [],
-}) {
+export default function HomeScreen({ navigation }) {
+  const { userData } = useUser();
+
+  const books = useSelector(state => state.books.books);
+  const loading = useSelector(state => state.books.loading);
+  const error = useSelector(state => state.books.error);
+
   const [greeting, setGreeting] = useState(getGreeting());
 
   // Refresh greeting when returning to Home //
@@ -55,11 +61,12 @@ export default function HomeScreen({
 
   // User information //
   const userName =
-    user?.firstName ||
-    user?.displayName?.split(' ')[0] ||
+    userData?.firstName ||
+    userData?.displayName?.split(' ')[0] ||
+    userData?.username ||
     'Reader';
 
-  const yearlyGoal = Number(user?.yearlyGoal) || 0;
+  const yearlyGoal = Number(userData?.yearlyGoal) || 0;
   const currentYear = new Date().getFullYear();
 
   // Organize books into shelves //
@@ -228,6 +235,25 @@ export default function HomeScreen({
         </View>
       </View>
 
+      {/* Library Loading and Error Messages */}
+      {loading && (
+        <View style={styles.statusContainer}>
+          <ActivityIndicator size="small" color="#572D35" />
+          <Text style={styles.statusText}>
+            Loading your library...
+          </Text>
+        </View>
+      )}
+
+      {error && (
+        <View style={styles.statusContainer}>
+          <Feather name="alert-circle" size={22} color="#A33D3D" />
+          <Text style={styles.errorText}>
+            {error}
+          </Text>
+        </View>
+      )}
+
       {/* Your Shelves */}
       <View style={styles.sectionHeading}>
         <Text style={styles.sectionTitle}>
@@ -239,7 +265,6 @@ export default function HomeScreen({
             navigation.navigate('Shelf', {
               shelfType: 'all',
               shelfTitle: 'All Books',
-              books,
             })
           }
         >
@@ -262,7 +287,6 @@ export default function HomeScreen({
               navigation.navigate('Shelf', {
                 shelfType: shelf.type,
                 shelfTitle: shelf.title,
-                books,
               })
             }
           />
@@ -363,7 +387,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingTop: 55,
-    paddingBottom: 35,
+    paddingBottom: 120,
   },
 
   // Greeting Banner //
@@ -583,4 +607,27 @@ const styles = StyleSheet.create({
     color: '#554C49',
     textAlign: 'center',
   },
+
+  statusContainer: {
+  backgroundColor: '#FFF8F4',
+  padding: 16,
+  borderRadius: 15,
+  alignItems: 'center',
+  gap: 8,
+  marginBottom: 16,
+},
+
+statusText: {
+  fontFamily: theme.fonts.regular,
+  fontSize: 12,
+  color: '#572D35',
+  textAlign: 'center',
+},
+
+errorText: {
+  fontFamily: theme.fonts.regular,
+  fontSize: 12,
+  color: '#A33D3D',
+  textAlign: 'center',
+},
 });

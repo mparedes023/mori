@@ -11,6 +11,10 @@ import BookDetailsScreen from './src/screens/search/BookDetailsScreen';
 import HomeScreen from './src/screens/home/HomeScreen';
 import MysteryMatchQuizScreen from './src/screens/home/MysteryMatchQuizScreen';
 
+import { Provider } from 'react-redux';
+import store from './src/store/store';
+import LibraryLoader from './src/components/LibraryLoader';
+
 import { UserProvider } from './src/context/UserContext';
 
 import {
@@ -34,26 +38,39 @@ export default function App() {
   }
 
   return (
-    <UserProvider>
-      <NavigationContainer>
-        <SafeAreaView style={styles.safeArea}>
-          <StatusBar style="auto" />
+    <Provider store={store}>
+      <UserProvider>
+        <LibraryLoader />
 
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="Auth" component={AuthScreen} />
-            <Stack.Screen name="Main" component={TabNavigator} />
-            <Stack.Screen name="AccountCreation" component={AccountCreationScreen} />
-            <Stack.Screen name="BookDetails" component={BookDetailsScreen} />
-            <Stack.Screen name="Home" component={HomeScreen} />
-            <Stack.Screen name="MysteryMatchQuizScreen" component={MysteryMatchQuizScreen} />
-          </Stack.Navigator>
+        <NavigationContainer>
+          <SafeAreaView style={styles.safeArea}>
+            <StatusBar style="auto" />
 
-          <View style={styles.headerWrapper} pointerEvents="box-none">
-            <MoriHeader />
-          </View>
-        </SafeAreaView>
-      </NavigationContainer>
-    </UserProvider>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Auth" component={AuthScreen} />
+              <Stack.Screen name="Main" component={TabNavigator} />
+              <Stack.Screen
+                name="AccountCreation"
+                component={AccountCreationScreen}
+              />
+              <Stack.Screen
+                name="BookDetails"
+                component={BookDetailsScreen}
+              />
+              <Stack.Screen name="Home" component={HomeScreen} />
+              <Stack.Screen
+                name="MysteryMatchQuizScreen"
+                component={MysteryMatchQuizScreen}
+              />
+            </Stack.Navigator>
+
+            <View style={styles.headerWrapper} pointerEvents="box-none">
+              <MoriHeader />
+            </View>
+          </SafeAreaView>
+        </NavigationContainer>
+      </UserProvider>
+    </Provider>
   );
 }
 
