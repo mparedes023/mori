@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
-import { View, StyleSheet,SafeAreaView} from 'react-native';
+import { View, StyleSheet, SafeAreaView } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import MoriHeader from './src/components/MoriHeader';
 import AccountCreationScreen from './src/screens/auth/AccountCreationScreen';
@@ -9,6 +9,9 @@ import TabNavigator from './src/navigation/TabNavigator';
 import BookDetailsScreen from './src/screens/search/BookDetailsScreen';
 import HomeScreen from './src/screens/home/HomeScreen';
 import MysteryMatchQuizScreen from './src/screens/home/MysteryMatchQuizScreen';
+
+import { Provider } from 'react-redux';
+import store from './src/store/store';
 
 import { UserProvider } from './src/context/UserContext';
 import {
@@ -29,33 +32,35 @@ export default function App() {
     return null;
   }
   return (
-  <UserProvider>
-    <NavigationContainer>
+    <Provider store={store}>
+      <UserProvider>
+        <NavigationContainer>
 
-      <SafeAreaView style={styles.safeArea}>
-        <StatusBar style="auto" />  
- 
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="Auth" component={AuthScreen} />
-          <Stack.Screen name="Main" component={TabNavigator} />
-          <Stack.Screen name="AccountCreation" component={AccountCreationScreen} />
-          <Stack.Screen name="BookDetails" component={BookDetailsScreen} />
-          <Stack.Screen name="Home" component={HomeScreen} />
-          <Stack.Screen name="MysteryMatchQuizScreen" component={MysteryMatchQuizScreen} />
+          <SafeAreaView style={styles.safeArea}>
+            <StatusBar style="auto" />
 
-        </Stack.Navigator>          
-        <View style={styles.headerWrapper} pointerEvents="box-none">
-          <MoriHeader />
-        </View>
-      </SafeAreaView>
-      
-    </NavigationContainer>
-</UserProvider>    
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Auth" component={AuthScreen} />
+              <Stack.Screen name="Main" component={TabNavigator} />
+              <Stack.Screen name="AccountCreation" component={AccountCreationScreen} />
+              <Stack.Screen name="BookDetails" component={BookDetailsScreen} />
+              <Stack.Screen name="Home" component={HomeScreen} />
+              <Stack.Screen name="MysteryMatchQuizScreen" component={MysteryMatchQuizScreen} />
+
+            </Stack.Navigator>
+            <View style={styles.headerWrapper} pointerEvents="box-none">
+              <MoriHeader />
+            </View>
+          </SafeAreaView>
+
+        </NavigationContainer>
+      </UserProvider>
+    </Provider>
   );
 }
 
 const styles = StyleSheet.create({
-  
+
   container: {
     flex: 1,
   },
@@ -70,7 +75,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
 
-    paddingTop: 45, 
+    paddingTop: 45,
     backgroundColor: 'transparent',
   },
 });
