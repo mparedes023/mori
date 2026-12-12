@@ -17,7 +17,7 @@ export default function EditProfileScreen() {
   const [name, setName] = useState(userData?.name || '');
   const [bio, setBio] = useState(userData?.bio || '');
   const [favouriteGenre, setFavouriteGenre] = useState(userData?.favouriteGenre || '');
-  const [favouriteBook, setFavouriteBook] = useState(userData?.FavouriteBook || '');
+  const [favouriteBook, setFavouriteBook] = useState(userData?.favouriteBook || '');
 
 
   const [imageUri, setImageUri] = useState(
