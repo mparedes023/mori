@@ -33,13 +33,13 @@ function getGreeting() {
   const hour = new Date().getHours();
 
   if (hour >= 5 && hour < 12) {
-    return { message: 'Good Morning', emoji: '☀️' };
+    return { message: 'Good Morning', emoji: '⋆˚꩜｡⋆' };
   } else if (hour >= 12 && hour < 17) {
-    return { message: 'Good Afternoon', emoji: '🌤️' };
+    return { message: 'Good Afternoon', emoji: '⋆☀︎⋆' };
   } else if (hour >= 17 && hour < 21) {
-    return { message: 'Good Evening', emoji: '🌆' };
+    return { message: 'Good Evening', emoji: 'ᯓ★' };
   } else {
-    return { message: 'Good Night', emoji: '🌙' };
+    return { message: 'Good Night', emoji: '⋆.˚☾' };
   }
 }
 
@@ -178,7 +178,7 @@ export default function HomeScreen({ navigation }) {
           </Text>
 
           <Text style={styles.welcomeSubtitle}>
-            So many books, so little time.
+            So many books to read, so little time.
           </Text>   
 </View>               
           <Image
@@ -267,12 +267,18 @@ export default function HomeScreen({ navigation }) {
           </Text>
         </View>
       )}
-
+      <View styles={styles.dashedContainer}>
+            <View style={styles.dashedLine}></View>
+      </View>
+     
       {/* Your Shelves */}
+    <View style={styles.archiveCard}>
+  <View style={styles.archiveCardHeader}>
       <View style={styles.sectionHeading}>
-        <Text style={styles.sectionTitle}>
-          Your Shelves
-        </Text>
+      <Text style={styles.archiveStampText}>
+        {userName.toUpperCase()}'S{'\n'}BOOK ARCHIVE
+      </Text>
+
 
         <TouchableOpacity
           onPress={() =>
@@ -287,7 +293,13 @@ export default function HomeScreen({ navigation }) {
           </Text>
         </TouchableOpacity>
       </View>
-
+      <View style={styles.libraryContainer}>
+              <Image
+                source={require('../../../assets/library.png')}
+                style={styles.libraryBackground}
+                resizeMode="contain"
+              ></Image>
+      </View>   
       <View style={styles.shelfGrid}>
         {shelves.map(shelf => (
           <ShelfCard
@@ -296,7 +308,7 @@ export default function HomeScreen({ navigation }) {
             count={shelf.count}
             color={shelf.color}
             icon={shelf.icon}
-            image={shelf.image}
+            // image={shelf.image}
             onPress={() =>
               navigation.navigate('Shelf', {
                 shelfType: shelf.type,
@@ -306,9 +318,14 @@ export default function HomeScreen({ navigation }) {
           />
         ))}
       </View>
+      </View>
+      </View>
 
+      <View style={styles.dashedContainer}>
+            <View style={styles.dashedLine}></View>
+      </View>
       {/* Continue Reading */}
-      <Text style={styles.sectionTitle}>
+      <Text style={styles.continueTitle}>
         Continue Reading
       </Text>
 
@@ -399,22 +416,22 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 10,
     paddingTop: 15,
     paddingBottom: 120,
   },
 
   // Greeting Banner //
   welcomeCard: {
-    backgroundColor: '#FAF4EB',
-    padding: 20,
+    backgroundColor: '#94e6e5',
+    padding: 12,
     marginTop:30,
     marginBottom: 24,
     borderWidth: 1,
     elevation: 3,
     fontFamily:theme.fonts.bold,
-
-    borderColor: '#EADFD3',
+    borderWidth: 1,
+    borderColor: '#1E1A1D',
   },
   stampGreetingContainer: {
     flexDirection: 'row',
@@ -425,46 +442,61 @@ const styles = StyleSheet.create({
   greetingContainer: {
     flex: 1,
     paddingRight: 12,
-    
+    paddingLeft:5,
   },
   welcomeTitle: {
-    fontSize: 25,
-    fontWeight: '700',
+    fontSize: 30,
+    fontWeight: '800',
+    lineHeight:33,
     color: '#121212',
     marginBottom: 4,
     textTransform:'uppercase',
+    fontFamily:theme.fonts.bold,
+
+  },
+  userName:{
+    textTransform:'uppercase',
+
   },
   welcomeSubtitle: {
-    fontSize: 15,
-    color: '#7A5C52',
+    fontSize: 12,
+
+    color: '#666666',
     marginBottom: 4,
+    fontFamily:theme.fonts.bold,
+
 
   },
   welcomeBackground: {
-    width: 120,
+    width: 140,
     height: 130,
     borderRadius: 6,
-    marginRight: -35,
-    marginTop:8,
+    marginRight: -30,
+    marginTop:20,
     transform: [{ rotate: '6deg' }],
   },
+  libraryContainer:{
+justifyContent:'center',
+alignItems:'center',
 
+  },
+  libraryBackground: {
+    // opacity:0.9,
+    borderRadius: 6,
+    marginTop:10,
+    width: 220, 
+    height: 75,
+    marginBottom:20,
+  },
   // Reading Goal
   goalCard: {
     backgroundColor: '#FFF8F4',
-    borderRadius: 4,
-    padding: 14,
-    marginHorizontal: 12,
-    marginTop: -10,
-    marginBottom: 12,
-    elevation: 3,
-    shadowColor: '#38251B',
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
+
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#1E1A1D',
+
   },
 
   goalHeading: {
@@ -478,6 +510,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#251C1B',
     flex: 1,
+    textTransform:'uppercase',
   },
 
   editGoalButton: {
@@ -530,7 +563,7 @@ const styles = StyleSheet.create({
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#c81483e1',
+    backgroundColor: '#c814839b',
     borderRadius: 10,
   },
 
@@ -541,32 +574,104 @@ const styles = StyleSheet.create({
   },
 
   // Shelves //
+  archiveCard: {
+    backgroundColor: '#e8f1f4',
+    borderWidth: 1,
+    borderColor: '#1E1A1D',
+    overflow: 'hidden',
+    marginTop: 18,
+    marginBottom: 22,
+  },
+
+  archiveCardHeader: {
+    paddingHorizontal: 14,
+    paddingTop: 14,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1E1A1D',
+  },
+
   sectionHeading: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 8,
   },
 
   sectionTitle: {
-    fontFamily: theme.fonts.bold,
-    fontSize: 19,
-    color: '#251C1B',
-    marginBottom: 12,
-  },
+    letterSpacing: 1.5,
 
+
+    fontFamily: theme.fonts.bold,
+    transform: [{ rotate: '-0.8deg' }],
+    fontSize: 16,
+    color: '#f1e6e5',
+    overflow: 'hidden',
+    marginBottom: 12,
+    backgroundColor:'rgb(207, 8, 137)',
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 3,
+    elevation:3,
+  },
+  archiveStampBadge: {
+    // backgroundColor: '#b10d65d2', 
+    paddingVertical: 5,
+    borderRadius: 2,
+    borderWidth: 1.5,
+    borderColor: '#FAF6F0', 
+
+
+    borderStyle: 'dashed', 
+    transform: [{ rotate: '-8deg' }],
+    shadowColor: '#352d2a',
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    justifyContent:'space-between',
+    alignItems:'center',
+    display:'flex',
+    marginBottom:10,
+},
+archiveStampText: {
+    fontFamily: theme.fonts.bold,
+    lineHeight:20,
+
+    fontSize: 20,
+    letterSpacing: 0.2,
+    color: '#090909',
+    // transform: [{ rotate: '-8deg' }],
+    textAlign:'left',
+
+},
+
+  continueTitle:{
+    fontFamily: theme.fonts.bold,
+    marginBottom:10,
+    marginTop:30,
+    fontSize: 14,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: '#1E1A1D',
+  },
   viewAll: {
     fontFamily: theme.fonts.medium,
     fontSize: 12,
     color: '#38251B',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#1E1A1D',
+    backgroundColor: '#E8F8F7'
   },
 
   shelfGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: 12,
-    marginBottom: 26,
+    flexDirection: 'column',
+
+    overflow: 'hidden',
+    marginBottom: 22,
+    paddingHorizontal:20,
   },
 
   // Continue Reading //
@@ -676,5 +781,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#A33D3D',
     textAlign: 'center',
+  },
+
+  dashedLineContainer: {
+  height: 1, 
+  width: '100%',
+  overflow: 'hidden',
+  marginVertical: 12,
+},
+  dashedLine: {
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    width: '100%',
+    marginVertical: 12,
+    height:2,
   },
 });
