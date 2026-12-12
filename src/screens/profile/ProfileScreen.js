@@ -1,14 +1,24 @@
-import { ScrollView, View, Text, Image, ActivityIndicator,StyleSheet, TouchableOpacity } from 'react-native';
-import { theme } from '../../constants/theme';
-import {useNavigation} from '@react-navigation/native';
-import { useUser } from '../../context/UserContext';
+import {
+  ScrollView,
+  View,
+  Text,
+  Image,
+  ActivityIndicator,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 
+import { theme } from '../../constants/theme';
+import { useNavigation } from '@react-navigation/native';
+import { useUser } from '../../context/UserContext';
 import { useSelector } from 'react-redux';
+
 export default function ProfileScreen() {
-  const navigation=useNavigation();
+  const navigation = useNavigation();
   const { userData, loading } = useUser();
   const books = useSelector(state => state.books.books);
-  // calculate library statistics
+
+  // Calculate library statistics
   const booksRead = books.filter(
     book => book.status === 'Already Read'
   ).length;
@@ -34,76 +44,102 @@ export default function ProfileScreen() {
     book => book.status === 'Did Not Finish'
   ).length;
 
-  // calculate reading goal progress
+  // Calculate books completed this year
+  const currentYear = new Date().getFullYear();
+
+  const booksReadThisYear = books.filter(
+    book =>
+      book.status === 'Already Read' &&
+      book.completedDate &&
+      new Date(book.completedDate).getFullYear() === currentYear
+  ).length;
+
+  // Calculate annual reading goal progress
   const readingGoal = Number(userData?.readingGoal) || 0;
 
   const goalProgress = readingGoal > 0
-    ? Math.min(booksRead / readingGoal, 1)
+    ? Math.min(booksReadThisYear / readingGoal, 1)
     : 0;
 
   const progressPercentage = Math.round(goalProgress * 100);
 
-  const booksRemaining = Math.max(readingGoal - booksRead, 0);
-  if (loading) {
-  return (
-    <View style={styles.screen}>
-      <ActivityIndicator size="large" />
-    </View>
+  const booksRemaining = Math.max(
+    readingGoal - booksReadThisYear,
+    0
   );
-}
+
+  if (loading) {
+    return (
+      <View style={styles.screen}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
-
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}
     >
-
-
-
       <View style={styles.topRow}>
-        <TouchableOpacity style={styles.editProfileButton} activeOpacity={0.8} onPress={()=>navigation.navigate('EditProfileScreen')}>
-          <Text style={styles.editProfileText}>EDIT PROFILE</Text>
+        <TouchableOpacity
+          style={styles.editProfileButton}
+          activeOpacity={0.8}
+          onPress={() => navigation.navigate('EditProfileScreen')}
+        >
+          <Text style={styles.editProfileText}>
+            EDIT PROFILE
+          </Text>
         </TouchableOpacity>
       </View>
-      <View style={styles.userBox}>
 
-      <Image
-        source={
-          userData?.photoURL
-            ? { uri: userData.photoURL }
-            : require('../../../assets/melody.jpg')
-        }
-        style={styles.userImage}
-      />
-      
+      <View style={styles.userBox}>
+        <Image
+          source={
+            userData?.photoURL
+              ? { uri: userData.photoURL }
+              : require('../../../assets/melody.jpg')
+          }
+          style={styles.userImage}
+        />
+
         <Text style={styles.username}>
           {userData?.name || 'Your Name'}
         </Text>
-        <Text style={styles.description}>
 
+        <Text style={styles.description}>
           {userData?.bio ||
             'Tell the community a little about yourself! Share your interests, what you’re reading, or your favorite book. Tap "Edit Profile" to make this space yours.'}
         </Text>
+
         <Text style={styles.stars}>☆★☆</Text>
       </View>
 
-      {/* reading receipt portion */}
+      {/* Reading receipt portion */}
       <View style={styles.solidLine}>
-        <Text style={styles.receiptHeaderTitle}>MORI ARCHIVE DEPARTMENT</Text>
-        <Text style={styles.usernameReceipt}>
-          @{userData?.username || userData?.name?.replace(/\s+/g, '').toUpperCase() || 'USERNAME'}
+        <Text style={styles.receiptHeaderTitle}>
+          MORI ARCHIVE DEPARTMENT
         </Text>
-        <Text style={styles.receiptSubHeader}>  
+
+        <Text style={styles.usernameReceipt}>
+          @{userData?.username ||
+            userData?.name?.replace(/\s+/g, '').toUpperCase() ||
+            'USERNAME'}
+        </Text>
+
+        <Text style={styles.receiptSubHeader}>
           MEMBER SINCE: {
-          userData?.memberSince?.toDate
-            ? userData.memberSince.toDate().toLocaleDateString('en-CA', {
-                month: 'long',
-                year: 'numeric',
-              }).toUpperCase()
-            : '---'
-        }
+            userData?.memberSince?.toDate
+              ? userData.memberSince
+                  .toDate()
+                  .toLocaleDateString('en-CA', {
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                  .toUpperCase()
+              : '---'
+          }
         </Text>
 
         <View style={styles.dashedLine} />
@@ -112,38 +148,87 @@ export default function ProfileScreen() {
           <Text style={styles.itemTitle}>ITEM</Text>
           <Text style={styles.totalTitle}>TOTAL</Text>
         </View>
+
         <View style={styles.dashedLine} />
 
         <View style={styles.receiptBox}>
-          <View style={styles.bookCategories}>
-            <Text style={styles.bookCategoryTitle}>BOOKS READ</Text>
-            <Text style={styles.bookCategoryTitle}>TO BE READ (TBR)</Text>
-            <Text style={styles.bookCategoryTitle}>CURRENTLY READING</Text>
-            <Text style={styles.bookCategoryTitle}>FAVOURITES</Text>
-            <Text style={styles.bookCategoryTitle}>PAGES TURNED</Text>
-            <Text style={styles.bookCategoryTitle}>COULD NOT FINISH</Text>
+          <View>
+            <Text style={styles.bookCategoryTitle}>
+              BOOKS READ
+            </Text>
+
+            <Text style={styles.bookCategoryTitle}>
+              TO BE READ (TBR)
+            </Text>
+
+            <Text style={styles.bookCategoryTitle}>
+              CURRENTLY READING
+            </Text>
+
+            <Text style={styles.bookCategoryTitle}>
+              FAVOURITES
+            </Text>
+
+            <Text style={styles.bookCategoryTitle}>
+              PAGES TURNED
+            </Text>
+
+            <Text style={styles.bookCategoryTitle}>
+              COULD NOT FINISH
+            </Text>
           </View>
 
-        <View style={styles.readingStats}>
-          <Text style={styles.readingStatNumber}>{booksRead}</Text>
-          <Text style={styles.readingStatNumber}>{booksToRead}</Text>
-          <Text style={styles.readingStatNumber}>{currentlyReading}</Text>
-          <Text style={styles.readingStatNumber}>{favourites}</Text>
-          <Text style={styles.readingStatNumber}>{pagesTurned}</Text>
-          <Text style={styles.readingStatNumber}>{couldNotFinish}</Text>
+          <View>
+            <Text style={styles.readingStatNumber}>
+              {booksRead}
+            </Text>
+
+            <Text style={styles.readingStatNumber}>
+              {booksToRead}
+            </Text>
+
+            <Text style={styles.readingStatNumber}>
+              {currentlyReading}
+            </Text>
+
+            <Text style={styles.readingStatNumber}>
+              {favourites}
+            </Text>
+
+            <Text style={styles.readingStatNumber}>
+              {pagesTurned}
+            </Text>
+
+            <Text style={styles.readingStatNumber}>
+              {couldNotFinish}
+            </Text>
+          </View>
         </View>
 
+        <View style={styles.dashedLine} />
 
-        </View>
+        <Text style={styles.genre}>
+          FAVOURITE GENRE: {
+            userData?.favouriteGenre?.toUpperCase() || '---'
+          }
+        </Text>
+
+        <Text style={styles.currentRead}>
+          FAVOURITE BOOK: {
+            userData?.favouriteBook?.toUpperCase() || '---'
+          }
+        </Text>
+
         <View style={styles.dashedLine} />
-        <Text style={styles.genre}>FAVOURITE GENRE: {userData?.favouriteGenre?.toUpperCase() || '---'}</Text>
-        <Text style={styles.currentRead}>FAVOURITE BOOK: {userData?.favouriteBook?.toUpperCase() || '---'}</Text>
-        <View style={styles.dashedLine} />
+
+        {/* Annual reading goal */}
         <View style={styles.readingGoalContainer}>
-          <Text style={styles.readingGoalTitle}>MY READING GOAL</Text>
+          <Text style={styles.readingGoalTitle}>
+            MY {currentYear} READING GOAL
+          </Text>
 
           <Text style={styles.readingGoalNumber}>
-            {booksRead} / {readingGoal || '---'} BOOKS
+            {booksReadThisYear} / {readingGoal || '---'} BOOKS
           </Text>
 
           <View style={styles.progressBarBackground}>
@@ -169,19 +254,29 @@ export default function ProfileScreen() {
             </Text>
           </View>
         </View>
+
         <View style={styles.dashedLine} />
 
         <View style={styles.viewContainer}>
-          <TouchableOpacity style={styles.viewLibrariesButton} onPress={()=>navigation.navigate('Home')}><Text style={styles.viewLibrariesText}>VIEW MY LIBRARIES →</Text></TouchableOpacity>
+          <TouchableOpacity
+            style={styles.viewLibrariesButton}
+            onPress={() => navigation.navigate('Home')}
+          >
+            <Text style={styles.viewLibrariesText}>
+              VIEW MY LIBRARIES →
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
-
-
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+
   readingGoalContainer: {
     paddingHorizontal: 15,
     paddingVertical: 15,
@@ -230,30 +325,34 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: theme.fonts.regular,
   },
+
   viewContainer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
     paddingHorizontal: 15,
     paddingBottom: 15,
   },
+
   viewLibrariesButton: {
     paddingVertical: 10,
   },
+
   viewLibrariesText: {
     fontFamily: theme.fonts.bold,
     fontSize: 19,
     textDecorationLine: 'underline',
   },
+
   genre: {
     paddingLeft: 15,
-    paddingTop: 15
-
+    paddingTop: 15,
   },
+
   currentRead: {
     paddingLeft: 15,
-    paddingVertical: 15
-
+    paddingVertical: 15,
   },
+
   receiptBox: {
     display: 'flex',
     backgroundColor: 'rgba(198, 202, 207, 0.39)',
@@ -261,11 +360,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 15,
   },
+
   bookCategoryTitle: {
     fontSize: 19,
     lineHeight: 45,
     fontFamily: theme.fonts.bold,
-
   },
 
   readingStatNumber: {
@@ -273,19 +372,23 @@ const styles = StyleSheet.create({
     lineHeight: 45,
     textAlign: 'right',
     fontFamily: theme.fonts.bold,
-
   },
+
   contentContainer: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 10,
-
   },
+
   itemTitle: {
     fontFamily: theme.fonts.regular,
-
   },
+
+  totalTitle: {
+    fontFamily: theme.fonts.regular,
+  },
+
   dashedLine: {
     borderBottomWidth: 1,
     borderBottomColor: '#000',
@@ -293,6 +396,7 @@ const styles = StyleSheet.create({
     width: '100%',
     marginVertical: 12,
   },
+
   solidLine: {
     marginTop: 50,
     borderStyle: 'solid',
@@ -301,22 +405,20 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     paddingHorizontal: 5,
     backgroundColor: 'rgba(220, 224, 228, 0.39)',
-
   },
+
   receiptHeaderTitle: {
     textAlign: 'center',
     fontSize: 18,
     fontFamily: theme.fonts.bold,
-
   },
+
   usernameReceipt: {
     textAlign: 'center',
     fontFamily: theme.fonts.regular,
     marginTop: 5,
-
-
-
   },
+
   receiptSubHeader: {
     textAlign: 'center',
     fontFamily: theme.fonts.regular,
@@ -334,19 +436,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     marginTop: 70,
-
   },
+
   editProfileButton: {
     justifyContent: 'flex-end',
   },
+
   editProfileText: {
     justifyContent: 'flex-end',
-
   },
+
   userBox: {
     justifyContent: 'center',
     alignItems: 'center',
   },
+
   userImage: {
     width: 150,
     height: 150,
@@ -357,19 +461,20 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'black',
   },
+
   username: {
     textTransform: 'uppercase',
     fontSize: 24,
     fontFamily: theme.fonts.bold,
     marginBottom: 5,
   },
+
   description: {
     textAlign: 'center',
     fontFamily: theme.fonts.regular,
-
   },
+
   stars: {
     marginTop: 10,
   },
-
 });
