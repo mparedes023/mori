@@ -37,7 +37,7 @@ function GlassTabBar({ state, descriptors, navigation }) {
   return (
     <View style={[styles.tabBarContainer,
     {
-      paddingBottom: insets.bottom + 10,
+      paddingBottom: Math.max(insets.bottom - 8, 10),
     },
     ]}>
       <View style={styles.glassBar}>

@@ -275,6 +275,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    backgroundColor: theme.profile.background,
   },
 
   readingGoalContainer: {
@@ -426,7 +427,7 @@ const styles = StyleSheet.create({
   },
 
   container: {
-    backgroundColor: '#f59fd403',
+    backgroundColor: theme.profile.background,
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 120,

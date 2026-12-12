@@ -193,13 +193,13 @@ export default function EditProfileScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: theme.profile.background,
   },
 
   container: {
     padding: 20,
     alignItems: 'center',
-    backgroundColor: 'rgba(198, 202, 207, 0.39)',
+    backgroundColor: theme.profile.editBackground,
     flexGrow: 1,
   },
 

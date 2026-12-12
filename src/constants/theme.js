@@ -57,6 +57,16 @@ export const theme = {
     input: '#FBF5EF',
   },
 
+  mystery: {
+  background: '#FFFCCD',
+  quizBackground: '#85CED1',
+},
+
+profile: {
+  background: '#F8F1EE',
+  editBackground: '#E9EAEC',
+},
+
   navigation: {
     background: '#EAD6D9',
     active: '#572D35',
