@@ -629,7 +629,7 @@ nextButton: {
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 20,
-    marginBottom: 15,
+    marginBottom: 100,
     borderRadius: 8,
     flex: 1,
 },
@@ -651,7 +651,7 @@ previousButton: {
     borderWidth: 1,
     borderColor: '#265026',
     marginTop: 20,
-    marginBottom: 15,
+    marginBottom: 100,
     borderRadius: 8,
 },
 
@@ -754,7 +754,6 @@ restartButtonText: {
 
     paddingTop: '15%',
     paddingBottom: 40,
-    marginTop: 25,
     backgroundColor: '#85CED1',
 
     },

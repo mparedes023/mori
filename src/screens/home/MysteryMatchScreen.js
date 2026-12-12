@@ -13,7 +13,7 @@ export default function MysteryMatchScreen({}) {
       </View>
 
       <View styles={styles.dashedContainer}>
-            <View style={styles.dashedLine} />
+            <View style={styles.dashedLine}></View>
       </View>
       <View style={styles.stampButtonContainer}>
         <Image source={require('../../../assets/stamps/moriMysteryStamp.png')} style={styles.mysteryStamp}></Image>
