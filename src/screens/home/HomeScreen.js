@@ -199,6 +199,18 @@ export default function HomeScreen({ navigation }) {
               Reading Goal
             </Text>
 
+            <TouchableOpacity
+              style={styles.editGoalButton}
+              onPress={() =>
+                navigation.navigate('Profile', {
+                  screen: 'EditProfileScreen',
+                })
+              }
+            >
+              <Feather name="edit-2" size={12} color="#572D35" />
+              <Text style={styles.editGoalText}>Edit Goal</Text>
+            </TouchableOpacity>
+
             {yearlyGoal > 0 && (
               <Text style={styles.goalPercentage}>
                 {Math.round(goalProgress)}%
@@ -229,7 +241,7 @@ export default function HomeScreen({ navigation }) {
             </>
           ) : (
             <Text style={styles.goalSubtitle}>
-              Set a reading goal in your profile.
+              Tap Edit Goal to set your reading goal.
             </Text>
           )}
         </View>
@@ -455,6 +467,22 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
+  editGoalButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E8D5D9',
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderRadius: 8,
+    gap: 4,
+  },
+
+  editGoalText: {
+    fontFamily: theme.fonts.medium,
+    fontSize: 11,
+    color: '#572D35',
+  },
+
   goalPercentage: {
     fontFamily: theme.fonts.medium,
     fontSize: 12,
@@ -609,25 +637,25 @@ const styles = StyleSheet.create({
   },
 
   statusContainer: {
-  backgroundColor: '#FFF8F4',
-  padding: 16,
-  borderRadius: 15,
-  alignItems: 'center',
-  gap: 8,
-  marginBottom: 16,
-},
+    backgroundColor: '#FFF8F4',
+    padding: 16,
+    borderRadius: 15,
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 16,
+  },
 
-statusText: {
-  fontFamily: theme.fonts.regular,
-  fontSize: 12,
-  color: '#572D35',
-  textAlign: 'center',
-},
+  statusText: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 12,
+    color: '#572D35',
+    textAlign: 'center',
+  },
 
-errorText: {
-  fontFamily: theme.fonts.regular,
-  fontSize: 12,
-  color: '#A33D3D',
-  textAlign: 'center',
-},
+  errorText: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 12,
+    color: '#A33D3D',
+    textAlign: 'center',
+  },
 });
