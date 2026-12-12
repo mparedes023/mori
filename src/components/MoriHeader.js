@@ -1,12 +1,13 @@
-import {StyleSheet,View, Text} from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import { theme } from '../constants/theme';
 
-export default function MoriHeader(){
-    return(
+export default function MoriHeader() {
+    return (
         <View style={styles.headerContainer}>
-            <View style={styles.solidLine}></View>
+            <View style={styles.solidLine} />
+
             <View style={styles.textContainer}>
-                <Text style={styles.moriHeaderTitle}>MORI</Text> 
+                <Text style={styles.moriHeaderTitle}>MORI</Text>
                 <Text style={styles.moriHeaderTitle}>☆★☆</Text>
             </View>
 
@@ -16,36 +17,35 @@ export default function MoriHeader(){
     );
 }
 
-const styles=StyleSheet.create({
-    headerContainer:{
-        display:"flex",
-        flexDirection:"column",
+const styles = StyleSheet.create({
+    headerContainer: {
+        width: '100%',
+        flexDirection: "column",
 
     },
-    solidLine:{
+    solidLine: {
         borderBottomWidth: 2,
         borderColor: '#000',
         marginBottom: 6,
-        width:'100%',
+        width: '100%',
     },
-    dottedLine:{
+    dottedLine: {
         borderBottomWidth: 2,
         borderColor: '#000',
         marginBottom: 6,
-        borderStyle:'dotted',
-        width:'500px',
+        borderStyle: 'dotted',
+        width: '100%',
     },
-    textContainer:{
-        display:"flex",
-        flexDirection:"row",
-        justifyContent:"space-between",
-        fontFamily:theme.fonts.regular,
+    textContainer: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        fontFamily: theme.fonts.regular,
     },
-    moriHeaderTitle:{
-        fontFamily:theme.fonts.bold,
-            letterSpacing: 2,
-fontSize:20,
-    paddingHorizontal: 20,
+    moriHeaderTitle: {
+        fontFamily: theme.fonts.bold,
+        letterSpacing: 2,
+        fontSize: 20,
+        paddingHorizontal: 20,
 
     },
 }

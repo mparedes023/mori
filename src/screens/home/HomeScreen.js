@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
 
   content: {
     paddingHorizontal: 16,
-    paddingTop: 55,
+    paddingTop: 15,
     paddingBottom: 120,
   },
 
