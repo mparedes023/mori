@@ -307,7 +307,7 @@ export default function SearchScreen({ navigation }) {
 
   // Open the selected book's details
   const openBook = (book) => {
-    navigation.navigate('BookDetails', { book });
+    navigation.navigate('BookDetailsScreen', { book });
   };
 
   // Display each book in a two-column card

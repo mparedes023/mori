@@ -2,11 +2,48 @@ import { ScrollView, View, Text, Image, ActivityIndicator,StyleSheet, TouchableO
 import { theme } from '../../constants/theme';
 import {useNavigation} from '@react-navigation/native';
 import { useUser } from '../../context/UserContext';
+
+import { useSelector } from 'react-redux';
 export default function ProfileScreen() {
   const navigation=useNavigation();
   const { userData, loading } = useUser();
+  const books = useSelector(state => state.books.books);
+  // calculate library statistics
+  const booksRead = books.filter(
+    book => book.status === 'Already Read'
+  ).length;
 
+  const booksToRead = books.filter(
+    book => book.status === 'To Be Read'
+  ).length;
 
+  const currentlyReading = books.filter(
+    book => book.status === 'Currently Reading'
+  ).length;
+
+  const favourites = books.filter(
+    book => book.isFavorite === true
+  ).length;
+
+  const pagesTurned = books.reduce(
+    (total, book) => total + (Number(book.currentPage) || 0),
+    0
+  );
+
+  const couldNotFinish = books.filter(
+    book => book.status === 'Did Not Finish'
+  ).length;
+
+  // calculate reading goal progress
+  const readingGoal = Number(userData?.readingGoal) || 0;
+
+  const goalProgress = readingGoal > 0
+    ? Math.min(booksRead / readingGoal, 1)
+    : 0;
+
+  const progressPercentage = Math.round(goalProgress * 100);
+
+  const booksRemaining = Math.max(readingGoal - booksRead, 0);
   if (loading) {
   return (
     <View style={styles.screen}>
@@ -14,6 +51,7 @@ export default function ProfileScreen() {
     </View>
   );
 }
+
   return (
 
     <ScrollView
@@ -57,7 +95,16 @@ export default function ProfileScreen() {
         <Text style={styles.usernameReceipt}>
           @{userData?.username || userData?.name?.replace(/\s+/g, '').toUpperCase() || 'USERNAME'}
         </Text>
-        <Text style={styles.receiptSubHeader}>MEMBER SINCE: NOV 2026</Text>
+        <Text style={styles.receiptSubHeader}>  
+          MEMBER SINCE: {
+          userData?.memberSince?.toDate
+            ? userData.memberSince.toDate().toLocaleDateString('en-CA', {
+                month: 'long',
+                year: 'numeric',
+              }).toUpperCase()
+            : '---'
+        }
+        </Text>
 
         <View style={styles.dashedLine} />
 
@@ -72,25 +119,58 @@ export default function ProfileScreen() {
             <Text style={styles.bookCategoryTitle}>BOOKS READ</Text>
             <Text style={styles.bookCategoryTitle}>TO BE READ (TBR)</Text>
             <Text style={styles.bookCategoryTitle}>CURRENTLY READING</Text>
-            <Text style={styles.bookCategoryTitle}>ULTIME FAVOURITES</Text>
+            <Text style={styles.bookCategoryTitle}>FAVOURITES</Text>
             <Text style={styles.bookCategoryTitle}>PAGES TURNED</Text>
             <Text style={styles.bookCategoryTitle}>COULD NOT FINISH</Text>
           </View>
 
-          <View style={styles.readingStats}>
-            <Text style={styles.readingStatNumber}>123</Text>
-            <Text style={styles.readingStatNumber}>124</Text>
-            <Text style={styles.readingStatNumber}>146</Text>
-            <Text style={styles.readingStatNumber}>123</Text>
-            <Text style={styles.readingStatNumber}>24</Text>
-            <Text style={styles.readingStatNumber}>14</Text>
+        <View style={styles.readingStats}>
+          <Text style={styles.readingStatNumber}>{booksRead}</Text>
+          <Text style={styles.readingStatNumber}>{booksToRead}</Text>
+          <Text style={styles.readingStatNumber}>{currentlyReading}</Text>
+          <Text style={styles.readingStatNumber}>{favourites}</Text>
+          <Text style={styles.readingStatNumber}>{pagesTurned}</Text>
+          <Text style={styles.readingStatNumber}>{couldNotFinish}</Text>
+        </View>
 
-          </View>
+
         </View>
         <View style={styles.dashedLine} />
         <Text style={styles.genre}>FAVOURITE GENRE: {userData?.favouriteGenre?.toUpperCase() || '---'}</Text>
-        <Text style={styles.currentRead}>CURRENTLY READING: {userData?.currentlyReading?.toUpperCase() || '---'}</Text>
+        <Text style={styles.currentRead}>FAVOURITE BOOK: {userData?.favouriteBook?.toUpperCase() || '---'}</Text>
         <View style={styles.dashedLine} />
+        <View style={styles.readingGoalContainer}>
+          <Text style={styles.readingGoalTitle}>MY READING GOAL</Text>
+
+          <Text style={styles.readingGoalNumber}>
+            {booksRead} / {readingGoal || '---'} BOOKS
+          </Text>
+
+          <View style={styles.progressBarBackground}>
+            <View
+              style={[
+                styles.progressBarFill,
+                { width: `${progressPercentage}%` },
+              ]}
+            />
+          </View>
+
+          <View style={styles.progressTextContainer}>
+            <Text style={styles.progressPercentage}>
+              {progressPercentage}% COMPLETED
+            </Text>
+
+            <Text style={styles.booksRemaining}>
+              {readingGoal > 0
+                ? booksRemaining === 0
+                  ? 'GOAL COMPLETED!'
+                  : `${booksRemaining} BOOKS TO GO`
+                : 'SET A READING GOAL'}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.dashedLine} />
+
         <View style={styles.viewContainer}>
           <TouchableOpacity style={styles.viewLibrariesButton} onPress={()=>navigation.navigate('Home')}><Text style={styles.viewLibrariesText}>VIEW MY LIBRARIES →</Text></TouchableOpacity>
         </View>
@@ -102,6 +182,54 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  readingGoalContainer: {
+    paddingHorizontal: 15,
+    paddingVertical: 15,
+  },
+
+  readingGoalTitle: {
+    fontSize: 18,
+    fontFamily: theme.fonts.bold,
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+
+  readingGoalNumber: {
+    fontSize: 22,
+    fontFamily: theme.fonts.bold,
+    textAlign: 'center',
+    marginBottom: 15,
+  },
+
+  progressBarBackground: {
+    height: 18,
+    width: '100%',
+    backgroundColor: 'rgba(182, 188, 194, 0.8)',
+    borderWidth: 1,
+    borderColor: 'black',
+    overflow: 'hidden',
+  },
+
+  progressBarFill: {
+    height: '100%',
+    backgroundColor: '#d683c7',
+  },
+
+  progressTextContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+
+  progressPercentage: {
+    fontSize: 13,
+    fontFamily: theme.fonts.bold,
+  },
+
+  booksRemaining: {
+    fontSize: 13,
+    fontFamily: theme.fonts.regular,
+  },
   viewContainer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',

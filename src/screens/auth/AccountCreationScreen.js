@@ -3,7 +3,7 @@ import { theme } from '../../constants/theme';
 
 import { useState } from 'react';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc,serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../config/firebase';
 export default function AccountCreationScreen({navigation}){
   const [email, setEmail] = useState('');
@@ -38,13 +38,14 @@ export default function AccountCreationScreen({navigation}){
       const memberSince = new Date()
         .toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
         .toUpperCase();
+        
       // 2. save user profile & starting receipt stats in firestore
       await setDoc(doc(db, 'users', uid), {
         username: username.trim().toLowerCase(),
         displayName: username.trim(),
         email: email.trim().toLowerCase(),
         bio: 'Tell the community a little about yourself! Share your interests, what you’re reading, or your favorite book. Tap "Edit Profile" to make this space yours.',
-        memberSince,
+        memberSince:serverTimestamp(),
         favouriteGenre: '---',
         currentlyReading: '---',
         stats: {
