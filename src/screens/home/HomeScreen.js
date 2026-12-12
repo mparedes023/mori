@@ -116,7 +116,7 @@ export default function HomeScreen({ navigation }) {
     {
       title: 'All Books',
       count: books.length,
-      color: '#F5E7DB',
+      color: theme.shelves.all.banner,
       icon: 'book-open',
       type: 'all',
       image: shelfImages.all,
@@ -124,7 +124,7 @@ export default function HomeScreen({ navigation }) {
     {
       title: 'To Be Read',
       count: tbrBooks.length,
-      color: '#F3DDD8',
+      color: theme.shelves.tbr.banner,
       icon: 'bookmark',
       type: 'tbr',
       image: shelfImages.tbr,
@@ -132,7 +132,7 @@ export default function HomeScreen({ navigation }) {
     {
       title: 'Currently Reading',
       count: currentBooks.length,
-      color: '#E8E8DA',
+      color: theme.shelves.current.banner,
       icon: 'book-open',
       type: 'current',
       image: shelfImages.current,
@@ -140,7 +140,7 @@ export default function HomeScreen({ navigation }) {
     {
       title: 'Read',
       count: readBooks.length,
-      color: '#E3E7ED',
+      color: theme.shelves.read.banner,
       icon: 'check-circle',
       type: 'read',
       image: shelfImages.read,
@@ -148,7 +148,7 @@ export default function HomeScreen({ navigation }) {
     {
       title: 'Favorites',
       count: favoriteBooks.length,
-      color: '#EEE1E9',
+      color: theme.shelves.favorites.banner,
       icon: 'star',
       type: 'favorites',
       image: shelfImages.favorites,
@@ -156,7 +156,7 @@ export default function HomeScreen({ navigation }) {
     {
       title: 'Did Not Finish',
       count: unfinishedBooks.length,
-      color: '#EDE2D9',
+      color: theme.shelves.unfinished.banner,
       icon: 'x-circle',
       type: 'unfinished',
       image: shelfImages.unfinished,
@@ -343,7 +343,7 @@ export default function HomeScreen({ navigation }) {
               <View style={styles.bookProgressBackground}>
                 <View
                   style={[
-                    styles.progressFill,
+                    styles.bookProgressFill,
                     { width: `${bookProgress}%` },
                   ]}
                 />
@@ -381,7 +381,7 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F2EE',
+    backgroundColor: theme.home.background,
   },
 
   content: {
@@ -571,6 +571,12 @@ const styles = StyleSheet.create({
     marginTop: 5,
     color: '#554C49',
   },
+
+  bookProgressFill: {
+  height: '100%',
+  backgroundColor: theme.home.continueFill,
+  borderRadius: 10,
+},
 
   bookProgressRow: {
     flexDirection: 'row',
