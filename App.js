@@ -1,7 +1,12 @@
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
-import { View, StyleSheet, SafeAreaView } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 
 import MoriHeader from './src/components/MoriHeader';
 import AccountCreationScreen from './src/screens/auth/AccountCreationScreen';
@@ -38,57 +43,64 @@ export default function App() {
   }
 
   return (
-    <Provider store={store}>
-      <UserProvider>
-        <LibraryLoader />
+    <SafeAreaProvider>
+      <Provider store={store}>
+        <UserProvider>
+          <LibraryLoader />
 
-        <NavigationContainer>
-          <SafeAreaView style={styles.safeArea}>
-            <StatusBar style="auto" />
+          <NavigationContainer>
+            <SafeAreaView
+              style={styles.safeArea}
+              edges={['top', 'left', 'right']}
+            >
+              <StatusBar style="auto" />
 
-            <Stack.Navigator screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="Auth" component={AuthScreen} />
-              <Stack.Screen name="Main" component={TabNavigator} />
-              <Stack.Screen
-                name="AccountCreation"
-                component={AccountCreationScreen}
-              />
-              <Stack.Screen
-                name="BookDetails"
-                component={BookDetailsScreen}
-              />
-              <Stack.Screen name="Home" component={HomeScreen} />
-              <Stack.Screen
-                name="MysteryMatchQuizScreen"
-                component={MysteryMatchQuizScreen}
-              />
-            </Stack.Navigator>
+              <View style={styles.headerWrapper}>
+                <MoriHeader />
+              </View>
 
-            <View style={styles.headerWrapper} pointerEvents="box-none">
-              <MoriHeader />
-            </View>
-          </SafeAreaView>
-        </NavigationContainer>
-      </UserProvider>
-    </Provider>
+              <Stack.Navigator screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="Auth" component={AuthScreen} />
+                <Stack.Screen name="Main" component={TabNavigator} />
+
+                <Stack.Screen
+                  name="AccountCreation"
+                  component={AccountCreationScreen}
+                />
+
+                <Stack.Screen
+                  name="BookDetails"
+                  component={BookDetailsScreen}
+                />
+
+                <Stack.Screen
+                  name="Home"
+                  component={HomeScreen}
+                />
+
+                <Stack.Screen
+                  name="MysteryMatchQuizScreen"
+                  component={MysteryMatchQuizScreen}
+                />
+              </Stack.Navigator>
+
+            </SafeAreaView>
+          </NavigationContainer>
+        </UserProvider>
+      </Provider>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-
   safeArea: {
     flex: 1,
+    backgroundColor: '#F5F2E7',
   },
 
   headerWrapper: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    paddingTop: 45,
-    backgroundColor: 'transparent',
+    width: '100%',
+    paddingTop: 10,
+    backgroundColor: '#F5F2E7',
   },
 });
