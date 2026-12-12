@@ -19,6 +19,8 @@ export default function EditProfileScreen() {
   const [favouriteGenre, setFavouriteGenre] = useState(userData?.favouriteGenre || '');
   const [favouriteBook, setFavouriteBook] = useState(userData?.favouriteBook || '');
 
+  const [readingGoal, setReadingGoal] = useState(userData?.readingGoal || '');
+
 
   const [imageUri, setImageUri] = useState(
     userData?.photoURL || null
@@ -95,7 +97,7 @@ export default function EditProfileScreen() {
         favouriteGenre: favouriteGenre.trim(),
         favouriteBook: favouriteBook.trim(),
         photoURL: photoURL,
-
+        readingGoal: Number(readingGoal) || 0,
       });
 
       navigation.goBack();
@@ -135,6 +137,13 @@ export default function EditProfileScreen() {
           placeholder="Enter name"
           value={name}
           onChangeText={setName}
+          style={styles.input}
+        />
+
+        <TextInput
+          placeholder="Target reading goal..."
+          value={readingGoal}
+          onChangeText={setReadingGoal}
           style={styles.input}
         />
 
