@@ -614,7 +614,7 @@ export default function BookDetailsScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F2EE',
+    backgroundColor: theme.details.background,
   },
 
   content: {
