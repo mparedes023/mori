@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import {ScrollView,TouchableOpacity,Text,TextInput,Image,StyleSheet,View,ActivityIndicator} from 'react-native';
+import { ScrollView, TouchableOpacity, Text, TextInput, Image, StyleSheet, View, ActivityIndicator } from 'react-native';
 
 
 import { useUser } from '../../context/UserContext';
@@ -17,7 +17,13 @@ export default function EditProfileScreen() {
   const [name, setName] = useState(userData?.name || '');
   const [bio, setBio] = useState(userData?.bio || '');
   const [favouriteGenre, setFavouriteGenre] = useState(userData?.favouriteGenre || '');
-  const [currentlyReading, setCurrentlyReading] = useState(userData?.currentlyReading || '');
+  const [currentlyReading, setCurrentlyReading] = useState(
+    userData?.currentlyReading || ''
+  );
+
+  const [readingGoal, setReadingGoal] = useState(
+    String(userData?.readingGoal || '')
+  );
 
 
   const [imageUri, setImageUri] = useState(
@@ -36,7 +42,7 @@ export default function EditProfileScreen() {
 
     const formData = new FormData();
 
-    
+
     formData.append('file', blob, 'profile.jpg');
     formData.append('upload_preset', 'mori_profiles');
 
@@ -95,6 +101,7 @@ export default function EditProfileScreen() {
         favouriteGenre: favouriteGenre.trim(),
         currentlyReading: currentlyReading.trim(),
         photoURL: photoURL,
+        readingGoal: Number(readingGoal) || 0,
 
       });
 
@@ -117,7 +124,7 @@ export default function EditProfileScreen() {
     >
       <Text style={styles.editTitle}>CUSTOMIZE PROFILE</Text>
 
-      
+
       <TouchableOpacity onPress={pickImage}>
         <Image
           source={
@@ -135,6 +142,14 @@ export default function EditProfileScreen() {
           placeholder="Enter name"
           value={name}
           onChangeText={setName}
+          style={styles.input}
+        />
+
+        <TextInput
+          placeholder="Target reading goal..."
+          value={readingGoal}
+          onChangeText={setReadingGoal}
+          keyboardType="number-pad"
           style={styles.input}
         />
 
@@ -162,7 +177,7 @@ export default function EditProfileScreen() {
         />
       </View>
 
- 
+
 
       <TouchableOpacity
         style={styles.saveButton}
