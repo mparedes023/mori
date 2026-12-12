@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import {ScrollView,TouchableOpacity,Text,TextInput,Image,StyleSheet,View,ActivityIndicator} from 'react-native';
+import { ScrollView, TouchableOpacity, Text, TextInput, Image, StyleSheet, View, ActivityIndicator } from 'react-native';
 
 
 import { useUser } from '../../context/UserContext';
@@ -38,7 +38,7 @@ export default function EditProfileScreen() {
 
     const formData = new FormData();
 
-    
+
     formData.append('file', blob, 'profile.jpg');
     formData.append('upload_preset', 'mori_profiles');
 
@@ -98,6 +98,7 @@ export default function EditProfileScreen() {
         favouriteBook: favouriteBook.trim(),
         photoURL: photoURL,
         readingGoal: Number(readingGoal) || 0,
+
       });
 
       navigation.goBack();
@@ -119,7 +120,7 @@ export default function EditProfileScreen() {
     >
       <Text style={styles.editTitle}>CUSTOMIZE PROFILE</Text>
 
-      
+
       <TouchableOpacity onPress={pickImage}>
         <Image
           source={
@@ -144,6 +145,7 @@ export default function EditProfileScreen() {
           placeholder="Target reading goal..."
           value={readingGoal}
           onChangeText={setReadingGoal}
+          keyboardType="number-pad"
           style={styles.input}
         />
 
@@ -171,7 +173,7 @@ export default function EditProfileScreen() {
         />
       </View>
 
- 
+
 
       <TouchableOpacity
         style={styles.saveButton}
