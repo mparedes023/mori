@@ -33,14 +33,19 @@ export const theme = {
 },
 
   search: {
-    background: '#F5E1EB',
-    card: '#FFF5F8',
-    input: '#EBC5D8',
-    accent: '#E6B2CE',
-    text: '#572D35',
-    muted: '#896773',
-    border: '#DFC0CF',
-  },
+  background: '#F5E1EB',
+  card: '#FFF5F8',
+  input: '#FFF5F8',
+  recentChip: '#EBC5D8',
+  accent: '#E6B2CE',
+  selectedGenre: '#572D35',
+  selectedText: '#FFFFFF',
+  text: '#572D35',
+  muted: '#896773',
+  border: '#DFC0CF',
+  coverBackground: '#E8C5D4',
+  rating: '#B77C35',
+},
 
   details: {
     background: '#F3EDE5',
