@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback} from 'react';
 import { StatusBar } from 'expo-status-bar';
 
 import {
@@ -17,6 +17,7 @@ import {
 import { theme } from './src/constants/theme';
 
 import MoriHeader from './src/components/MoriHeader';
+import EntryPage from './src/screens/auth/EntryPage';
 import AccountCreationScreen from './src/screens/auth/AccountCreationScreen';
 import AuthScreen from './src/screens/auth/AuthScreen';
 import TabNavigator from './src/navigation/TabNavigator';
@@ -37,6 +38,10 @@ import {
   RobotoMono_700Bold,
 } from '@expo-google-fonts/roboto-mono';
 
+import {
+  RubikDirt_400Regular,
+} from '@expo-google-fonts/rubik-dirt';
+
 const Stack = createNativeStackNavigator();
 
 export default function App() {
@@ -48,10 +53,18 @@ export default function App() {
 
   const [showHeader, setShowHeader] = useState(false);
 
+  // Display the entry page when the app launches
+  const [showEntryPage, setShowEntryPage] = useState(true);
+
+  const finishEntryPage = useCallback(() => {
+    setShowEntryPage(false);
+  }, []);
+
   const [fontsLoaded] = useFonts({
     RobotoMono_400Regular,
     RobotoMono_500Medium,
     RobotoMono_700Bold,
+    RubikDirt_400Regular,
   });
 
   // Change header colour based on the active screen
@@ -123,6 +136,9 @@ export default function App() {
         <UserProvider>
           <LibraryLoader />
 
+          {showEntryPage ? (
+            <EntryPage onFinish={finishEntryPage} />
+          ) : (
           <NavigationContainer
             ref={navigationRef}
             onReady={updateHeaderColor}
@@ -131,7 +147,7 @@ export default function App() {
             <SafeAreaView
               style={[
                 styles.safeArea,
-                { backgroundColor: headerColor
+                { backgroundColor: showHeader
                   ? headerColor
                   : 'transparent',
                  },
@@ -186,9 +202,9 @@ export default function App() {
                   component={MysteryMatchQuizScreen}
                 />
               </Stack.Navigator>
-
             </SafeAreaView>
           </NavigationContainer>
+          )}
         </UserProvider>
       </Provider>
     </SafeAreaProvider>
