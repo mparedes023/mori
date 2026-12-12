@@ -16,21 +16,11 @@ import { useSelector } from 'react-redux';
 export default function ProfileScreen() {
   const navigation = useNavigation();
   const { userData, loading } = useUser();
-
   const books = useSelector(state => state.books.books);
 
   // Calculate library statistics
   const booksRead = books.filter(
     book => book.status === 'Already Read'
-  ).length;
-
-  const currentYear = new Date().getFullYear();
-
-  const booksReadThisYear = books.filter(
-    book =>
-      book.status === 'Already Read' &&
-      book.completedDate &&
-      new Date(book.completedDate).getFullYear() === currentYear
   ).length;
 
   const booksToRead = books.filter(
@@ -52,6 +42,16 @@ export default function ProfileScreen() {
 
   const couldNotFinish = books.filter(
     book => book.status === 'Did Not Finish'
+  ).length;
+
+  // Calculate books completed this year
+  const currentYear = new Date().getFullYear();
+
+  const booksReadThisYear = books.filter(
+    book =>
+      book.status === 'Already Read' &&
+      book.completedDate &&
+      new Date(book.completedDate).getFullYear() === currentYear
   ).length;
 
   // Calculate annual reading goal progress
@@ -131,10 +131,13 @@ export default function ProfileScreen() {
         <Text style={styles.receiptSubHeader}>
           MEMBER SINCE: {
             userData?.memberSince?.toDate
-              ? userData.memberSince.toDate().toLocaleDateString('en-CA', {
-                  month: 'long',
-                  year: 'numeric',
-                }).toUpperCase()
+              ? userData.memberSince
+                  .toDate()
+                  .toLocaleDateString('en-CA', {
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                  .toUpperCase()
               : '---'
           }
         </Text>
@@ -148,9 +151,8 @@ export default function ProfileScreen() {
 
         <View style={styles.dashedLine} />
 
-        {/* Library statistics */}
         <View style={styles.receiptBox}>
-          <View style={styles.bookCategories}>
+          <View>
             <Text style={styles.bookCategoryTitle}>
               BOOKS READ
             </Text>
@@ -164,7 +166,7 @@ export default function ProfileScreen() {
             </Text>
 
             <Text style={styles.bookCategoryTitle}>
-              ULTIME FAVOURITES
+              FAVOURITES
             </Text>
 
             <Text style={styles.bookCategoryTitle}>
@@ -176,7 +178,7 @@ export default function ProfileScreen() {
             </Text>
           </View>
 
-          <View style={styles.readingStats}>
+          <View>
             <Text style={styles.readingStatNumber}>
               {booksRead}
             </Text>
@@ -212,8 +214,8 @@ export default function ProfileScreen() {
         </Text>
 
         <Text style={styles.currentRead}>
-          CURRENTLY READING: {
-            userData?.currentlyReading?.toUpperCase() || '---'
+          FAVOURITE BOOK: {
+            userData?.favouriteBook?.toUpperCase() || '---'
           }
         </Text>
 

@@ -14,8 +14,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 
 import HomeStackNavigator from './HomeStackNavigator';
-import SearchScreen from '../screens/search/SearchScreen';
-import MysteryMatchScreen from '../screens/home/MysteryMatchScreen';
+import SearchStackNavigation from './SearchStackNavigation';
+import MysteryStackNavigator from './MysteryStackNavigator';
 import ProfileStackNavigator from './ProfileStackNavigator';
 
 const Tab = createBottomTabNavigator();
@@ -132,12 +132,12 @@ export default function TabNavigator() {
 
       <Tab.Screen
         name="Search"
-        component={SearchScreen}
+        component={SearchStackNavigation}
       />
 
       <Tab.Screen
         name="Mystery"
-        component={MysteryMatchScreen}
+        component={MysteryStackNavigator}
       />
 
       <Tab.Screen name="Profile" component={ProfileStackNavigator} />
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   },
 
   activeTab: {
-    backgroundColor: 'rgba(234,205,209,0.75)',
+    backgroundColor: 'rgba(226, 223, 226, 0.75)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.85)',
   },

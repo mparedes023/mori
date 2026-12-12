@@ -17,13 +17,9 @@ export default function EditProfileScreen() {
   const [name, setName] = useState(userData?.name || '');
   const [bio, setBio] = useState(userData?.bio || '');
   const [favouriteGenre, setFavouriteGenre] = useState(userData?.favouriteGenre || '');
-  const [currentlyReading, setCurrentlyReading] = useState(
-    userData?.currentlyReading || ''
-  );
+  const [favouriteBook, setFavouriteBook] = useState(userData?.favouriteBook || '');
 
-  const [readingGoal, setReadingGoal] = useState(
-    String(userData?.readingGoal || '')
-  );
+  const [readingGoal, setReadingGoal] = useState(userData?.readingGoal || '');
 
 
   const [imageUri, setImageUri] = useState(
@@ -99,7 +95,7 @@ export default function EditProfileScreen() {
         name: name.trim(),
         bio: bio.trim(),
         favouriteGenre: favouriteGenre.trim(),
-        currentlyReading: currentlyReading.trim(),
+        favouriteBook: favouriteBook.trim(),
         photoURL: photoURL,
         readingGoal: Number(readingGoal) || 0,
 
@@ -169,10 +165,10 @@ export default function EditProfileScreen() {
           multiline
         />
         <TextInput
-          placeholder="What are you currently reading..."
-          value={currentlyReading}
-          onChangeText={setCurrentlyReading}
-          style={[styles.input, styles.currentlyReadingInput]}
+          placeholder="What's your favourite book..."
+          value={favouriteBook}
+          onChangeText={setFavouriteBook}
+          style={[styles.input, styles.favouriteBookInput]}
           multiline
         />
       </View>
