@@ -21,7 +21,7 @@ export const theme = {
   goalCard: '#FFF8F4',
   goalBadge: '#E8D5D9',
   progressTrack: '#DBC3CA',
-  progressFill: '#572D35',
+  progressFill: '#b64a7b82',
 
   continueCard: '#E9EFE1',
   continueBorder: '#CBD9B8',

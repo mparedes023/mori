@@ -171,20 +171,22 @@ export default function HomeScreen({ navigation }) {
     >
       {/* Greeting Banner */}
       <View style={styles.welcomeCard}>
-        <ImageBackground
-          source={require('../../../assets/mori_greeting.png')}
-          style={styles.welcomeBackground}
-          imageStyle={styles.welcomeImage}
-          resizeMode="cover"
-        >
+        <View style={styles.stampGreetingContainer}>
+<View style={styles.greetingContainer}>
           <Text style={styles.welcomeTitle}>
             {greeting.message}, {userName} {greeting.emoji}
           </Text>
 
           <Text style={styles.welcomeSubtitle}>
-            What are you reading today?
-          </Text>
-        </ImageBackground>
+            So many books, so little time.
+          </Text>   
+</View>               
+          <Image
+          source={require('../../../assets/stamp.png')}
+          style={styles.welcomeBackground}
+          resizeMode="contain"
+        ></Image>
+        </View>
 
         {/* Reading Goal */}
         <View style={styles.goalCard}>
@@ -404,45 +406,56 @@ const styles = StyleSheet.create({
 
   // Greeting Banner //
   welcomeCard: {
-    borderRadius: 22,
+    backgroundColor: '#FAF4EB',
+    padding: 20,
+    marginTop:30,
     marginBottom: 24,
-    backgroundColor: '#EAD8CC',
-    overflow: 'hidden',
-  },
+    borderWidth: 1,
+    elevation: 3,
+    fontFamily:theme.fonts.bold,
 
-  welcomeBackground: {
-    height: 180,
-    paddingHorizontal: 18,
-    paddingTop: 22,
-    backgroundColor: '#EAD8CC',
+    borderColor: '#EADFD3',
   },
-
-  welcomeImage: {
-    opacity: 0.5,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+  stampGreetingContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
   },
-
+  greetingContainer: {
+    flex: 1,
+    paddingRight: 12,
+    
+  },
   welcomeTitle: {
-    fontFamily: theme.fonts.bold,
-    fontSize: 21,
-    color: '#38251B',
+    fontSize: 25,
+    fontWeight: '700',
+    color: '#121212',
+    marginBottom: 4,
+    textTransform:'uppercase',
   },
-
   welcomeSubtitle: {
-    fontFamily: theme.fonts.regular,
-    fontSize: 13,
-    marginTop: 7,
-    color: '#38251B',
+    fontSize: 15,
+    color: '#7A5C52',
+    marginBottom: 4,
+
+  },
+  welcomeBackground: {
+    width: 120,
+    height: 130,
+    borderRadius: 6,
+    marginRight: -35,
+    marginTop:8,
+    transform: [{ rotate: '6deg' }],
   },
 
   // Reading Goal
   goalCard: {
     backgroundColor: '#FFF8F4',
-    borderRadius: 16,
+    borderRadius: 4,
     padding: 14,
     marginHorizontal: 12,
-    marginTop: -28,
+    marginTop: -10,
     marginBottom: 12,
     elevation: 3,
     shadowColor: '#38251B',
@@ -517,7 +530,7 @@ const styles = StyleSheet.create({
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#4A2D1E',
+    backgroundColor: '#c81483e1',
     borderRadius: 10,
   },
 
