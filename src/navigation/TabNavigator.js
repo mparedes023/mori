@@ -15,7 +15,7 @@ import { Feather } from '@expo/vector-icons';
 
 import HomeStackNavigator from './HomeStackNavigator';
 import SearchScreen from '../screens/search/SearchScreen';
-import MysteryMatchScreen from '../screens/home/MysteryMatchScreen';
+import MysteryStackNavigator from './MysteryStackNavigator';
 import ProfileStackNavigator from './ProfileStackNavigator';
 
 const Tab = createBottomTabNavigator();
@@ -137,7 +137,7 @@ export default function TabNavigator() {
 
       <Tab.Screen
         name="Mystery"
-        component={MysteryMatchScreen}
+        component={MysteryStackNavigator}
       />
 
       <Tab.Screen name="Profile" component={ProfileStackNavigator} />
