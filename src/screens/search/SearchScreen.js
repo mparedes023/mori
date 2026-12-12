@@ -25,8 +25,8 @@ import {
   removeLibraryBook,
 } from '../../store/actions';
 
-const MAROON = '#572D35';
-const ORANGE = '#D87939';
+const MAROON = theme.search.text;
+const ORANGE = theme.search.rating;
 const DEFAULT_SEARCH = 'subject:fiction';
 
 const genres = [
@@ -205,8 +205,8 @@ export default function SearchScreen({ navigation }) {
           }
         }
       } catch (error) {
-      Alert.alert('Unable to update your library.');
-    } finally {
+        Alert.alert('Unable to update your library.');
+      } finally {
         bookmarkBusy.current = false;
         setBookmarkLoading(false);
       }
@@ -419,7 +419,7 @@ export default function SearchScreen({ navigation }) {
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search title, author, or keyword..."
-                placeholderTextColor="#8D6470"
+                placeholderTextColor={theme.search.muted}
                 value={search}
                 onChangeText={setSearch}
                 onSubmitEditing={handleSearch}
@@ -458,7 +458,7 @@ export default function SearchScreen({ navigation }) {
                         <Feather
                           name="arrow-right"
                           size={14}
-                          color="#8D6470"
+                          color={theme.search.muted}
                         />
                       </View>
                     )}
@@ -600,10 +600,19 @@ export default function SearchScreen({ navigation }) {
                                   : 'book-open'
                       }
                       size={22}
-                      color={MAROON}
+                      color={
+                        selectedGenre === genre
+                          ? theme.search.selectedText
+                          : MAROON
+                      }
                     />
 
-                    <Text style={styles.genreText}>
+                    <Text
+                      style={[
+                        styles.genreText,
+                        selectedGenre === genre && styles.selectedGenreText,
+                      ]}
+                    >
                       {genre}
                     </Text>
                   </Pressable>
@@ -651,7 +660,7 @@ export default function SearchScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F2EE',
+    backgroundColor: theme.search.background,
   },
 
   content: {
@@ -669,7 +678,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontFamily: theme.fonts.regular,
     fontSize: 13,
-    color: MAROON,
+    color: theme.search.muted,
     marginTop: 5,
     marginBottom: 22,
   },
@@ -677,9 +686,9 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3E7EC',
+    backgroundColor: theme.search.input,
     borderWidth: 1,
-    borderColor: '#D6BFCB',
+    borderColor: theme.search.border,
     borderRadius: 25,
     paddingHorizontal: 15,
     height: 50,
@@ -736,12 +745,12 @@ const styles = StyleSheet.create({
   swipeText: {
     fontFamily: theme.fonts.regular,
     fontSize: 10,
-    color: '#8D6470',
+    color: theme.search.muted,
   },
 
   // Genre styles
   genreButton: {
-    backgroundColor: '#EED7D7',
+    backgroundColor: theme.search.accent,
     width: 95,
     height: 85,
     borderRadius: 15,
@@ -749,11 +758,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 10,
     padding: 5,
+    borderWidth: 1,
+    borderColor: theme.search.border,
   },
 
   selectedGenre: {
-    borderWidth: 2,
-    borderColor: MAROON,
+    backgroundColor: theme.search.selectedGenre,
+    borderColor: theme.search.selectedGenre,
   },
 
   genreText: {
@@ -762,6 +773,10 @@ const styles = StyleSheet.create({
     color: MAROON,
     marginTop: 10,
     textAlign: 'center',
+  },
+
+  selectedGenreText: {
+    color: theme.search.selectedText,
   },
 
   // Recent search styles
@@ -781,7 +796,7 @@ const styles = StyleSheet.create({
   recentChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EACDD1',
+    backgroundColor: theme.search.recentChip,
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -816,45 +831,59 @@ const styles = StyleSheet.create({
 
   bookCard: {
     width: '48%',
-    backgroundColor: '#F5E7E3',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: theme.search.card,
+    borderRadius: 14,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: theme.search.border,
   },
 
   coverRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    position: 'relative',
+    width: '100%',
     marginBottom: 12,
   },
 
   bookCover: {
-    width: 85,
-    height: 125,
-    borderRadius: 6,
-    backgroundColor: '#E8C5D4',
+    width: '100%',
+    aspectRatio: 2 / 3,
+    borderRadius: 9,
+    backgroundColor: theme.search.coverBackground,
   },
 
   bookmarkButton: {
-    padding: 2,
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: theme.search.card,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
   },
 
   bookTitle: {
     fontFamily: theme.fonts.bold,
     fontSize: 12,
     color: MAROON,
+    marginHorizontal: 4,
     marginBottom: 5,
   },
 
   bookAuthor: {
     fontFamily: theme.fonts.regular,
     fontSize: 10,
-    color: MAROON,
-    marginBottom: 8,
+    color: theme.search.muted,
+    marginHorizontal: 4,
+    marginBottom: 6,
   },
 
   ratingSection: {
+    marginHorizontal: 4,
     marginTop: 3,
+    marginBottom: 5,
   },
 
   starsRow: {
@@ -866,7 +895,7 @@ const styles = StyleSheet.create({
   ratingCount: {
     fontFamily: theme.fonts.regular,
     fontSize: 10,
-    color: MAROON,
+    color: theme.search.muted,
     marginTop: 5,
   },
 

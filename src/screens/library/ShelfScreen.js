@@ -12,37 +12,28 @@ import { Feather, FontAwesome } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import { theme } from '../../constants/theme';
 
-const MAROON = '#572D35';
-const MUTED = '#977F87';
-
 const shelfDesigns = {
   all: {
-    color: '#E8DCD0',
     icon: 'book',
     description: 'Every story in your collection.',
   },
   tbr: {
-    color: '#ECD6DD',
     icon: 'bookmark',
     description: 'Stories waiting to be discovered.',
   },
   current: {
-    color: '#DDE5D5',
     icon: 'book-open',
     description: 'One page at a time.',
   },
   read: {
-    color: '#DDD9EA',
     icon: 'check-circle',
     description: 'Stories that stayed with you.',
   },
   favorites: {
-    color: '#EBCDD1',
     icon: 'heart',
     description: 'Books close to your heart.',
   },
   unfinished: {
-    color: '#E6DFD8',
     icon: 'clock',
     description: 'Perhaps another time.',
   },
@@ -56,6 +47,9 @@ export default function ShelfScreen({ route, navigation }) {
   const error = useSelector(state => state.books.error);
 
   const design = shelfDesigns[shelfType] || shelfDesigns.all;
+  const palette = theme.shelves[shelfType] || theme.shelves.all;
+  const MAROON = palette.text;
+  const styles = createStyles(palette);
 
   // Filter books based on the selected shelf
   const filteredBooks = books.filter(book => {
@@ -83,7 +77,7 @@ export default function ShelfScreen({ route, navigation }) {
       <View
         style={[
           styles.banner,
-          { backgroundColor: design.color },
+          { backgroundColor: palette.banner },
         ]}
       >
         <View style={styles.bannerTop}>
@@ -163,7 +157,7 @@ export default function ShelfScreen({ route, navigation }) {
             <Image
               source={{ uri: item.thumbnail }}
               style={styles.cover}
-              resizeMode="contain"
+              resizeMode="cover"
             />
           ) : (
             <View style={styles.placeholder}>
@@ -257,7 +251,7 @@ export default function ShelfScreen({ route, navigation }) {
                   key={star}
                   name={star <= item.rating ? 'star' : 'star-o'}
                   size={12}
-                  color="#D87939"
+                  color={theme.colors.gold}
                 />
               ))}
             </View>
@@ -284,7 +278,7 @@ export default function ShelfScreen({ route, navigation }) {
         <View
           style={[
             styles.emptyIcon,
-            { backgroundColor: design.color },
+            { backgroundColor: palette.banner },
           ]}
         >
           <Feather
@@ -335,10 +329,10 @@ export default function ShelfScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (palette) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F2EE',
+    backgroundColor: palette.background,
   },
 
   list: {
@@ -357,13 +351,13 @@ const styles = StyleSheet.create({
   backText: {
     fontFamily: theme.fonts.medium,
     fontSize: 13,
-    color: MAROON,
+    color: palette.text,
   },
 
   banner: {
-    padding: 20,
+    padding: 16,
     borderRadius: 20,
-    marginBottom: 25,
+    marginBottom: 18,
   },
 
   bannerTop: {
@@ -380,14 +374,14 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.medium,
     fontSize: 9,
     letterSpacing: 2,
-    color: MUTED,
+    color: palette.text,
     marginBottom: 8,
   },
 
   title: {
     fontFamily: theme.fonts.bold,
     fontSize: 25,
-    color: MAROON,
+    color: palette.text,
     marginBottom: 8,
   },
 
@@ -395,7 +389,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.regular,
     fontSize: 11,
     lineHeight: 18,
-    color: MAROON,
+    color: palette.text,
   },
 
   bannerIcon: {
@@ -413,13 +407,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 20,
-    marginTop: 18,
+    marginTop: 10,
   },
 
   count: {
     fontFamily: theme.fonts.medium,
     fontSize: 10,
-    color: MAROON,
+    color: palette.text,
   },
 
   sectionHeading: {
@@ -432,34 +426,35 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: theme.fonts.bold,
     fontSize: 17,
-    color: MAROON,
+    color: palette.text,
   },
 
   sectionCount: {
     fontFamily: theme.fonts.regular,
     fontSize: 11,
-    color: MUTED,
+    color: palette.text,
   },
 
   row: {
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     marginBottom: 16,
   },
 
   bookCard: {
     width: '48%',
-    backgroundColor: '#FFF9F5',
+    backgroundColor: palette.card,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5D3D5',
-    padding: 10,
+    borderColor: palette.accent,
+    padding: 8,
   },
 
   coverContainer: {
     position: 'relative',
     width: '100%',
-    height: 185,
-    backgroundColor: '#F0E4DF',
+    aspectRatio: 2 / 3,
+    backgroundColor: palette.banner,
     borderRadius: 10,
     overflow: 'hidden',
     justifyContent: 'center',
@@ -485,37 +480,37 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#F8F2EE',
+    backgroundColor: palette.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   bookInformation: {
     paddingHorizontal: 3,
-    paddingTop: 12,
-    paddingBottom: 5,
+    paddingTop: 8,
+    paddingBottom: 3,
   },
 
   bookTitle: {
     fontFamily: theme.fonts.bold,
     fontSize: 12,
     lineHeight: 18,
-    color: MAROON,
+    color: palette.text,
     marginBottom: 5,
   },
 
   author: {
     fontFamily: theme.fonts.regular,
     fontSize: 10,
-    color: MUTED,
-    marginBottom: 10,
+    color: palette.text,
+    marginBottom: 6,
   },
 
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#F0DFE2',
+    backgroundColor: palette.banner,
     alignSelf: 'flex-start',
     paddingHorizontal: 7,
     paddingVertical: 6,
@@ -525,11 +520,11 @@ const styles = StyleSheet.create({
   statusText: {
     fontFamily: theme.fonts.medium,
     fontSize: 8,
-    color: MAROON,
+    color: palette.text,
   },
 
   progressSection: {
-    marginTop: 12,
+    marginTop: 8,
   },
 
   progressRow: {
@@ -541,26 +536,26 @@ const styles = StyleSheet.create({
   progressText: {
     fontFamily: theme.fonts.regular,
     fontSize: 8,
-    color: MAROON,
+    color: palette.text,
   },
 
   progressBar: {
     height: 5,
-    backgroundColor: '#E5D3D5',
+    backgroundColor: palette.accent,
     borderRadius: 10,
     overflow: 'hidden',
   },
 
   progressFill: {
     height: '100%',
-    backgroundColor: MAROON,
+    backgroundColor: palette.text,
     borderRadius: 10,
   },
 
   ratingRow: {
     flexDirection: 'row',
     gap: 4,
-    marginTop: 12,
+    marginTop: 8,
   },
 
   emptyContainer: {
@@ -581,8 +576,8 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: theme.fonts.bold,
     fontSize: 17,
-    color: MAROON,
-    marginBottom: 10,
+    color: palette.text,
+    marginBottom: 6,
     textAlign: 'center',
   },
 
@@ -590,7 +585,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.regular,
     fontSize: 12,
     lineHeight: 20,
-    color: MUTED,
+    color: palette.text,
     textAlign: 'center',
   },
 
@@ -599,7 +594,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: MAROON,
+    backgroundColor: palette.text,
     paddingHorizontal: 20,
     paddingVertical: 13,
     borderRadius: 12,
@@ -619,7 +614,7 @@ const styles = StyleSheet.create({
   error: {
     fontFamily: theme.fonts.regular,
     fontSize: 12,
-    color: '#A33D3D',
+    color: theme.colors.error,
     textAlign: 'center',
     marginBottom: 15,
   },
