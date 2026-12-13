@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
 
   content: {
     flexGrow: 1,
-    padding: 24,
+    padding: 15,
   },
 
   header: {
@@ -224,13 +224,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 1.5,
     borderBottomWidth: 1.5,
     borderColor: '#000000',
-    paddingVertical: 10,
   },
 
   logo: {
     fontFamily: theme.fonts.bold,
     fontSize: 25,
-    letterSpacing: 3,
+    letterSpacing: 0.8,
     color: '#000000',
   },
 
@@ -238,7 +237,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 40,
+    marginTop: 20,
     marginBottom: 15,
     gap: 20,
   },

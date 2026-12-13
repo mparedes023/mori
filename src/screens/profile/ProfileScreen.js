@@ -127,18 +127,14 @@ export default function ProfileScreen() {
             userData?.name?.replace(/\s+/g, '').toUpperCase() ||
             'USERNAME'}
         </Text>
-
         <Text style={styles.receiptSubHeader}>
           MEMBER SINCE: {
             userData?.memberSince?.toDate
-              ? userData.memberSince
-                  .toDate()
-                  .toLocaleDateString('en-CA', {
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                  .toUpperCase()
-              : '---'
+              ? userData.memberSince.toDate().toLocaleDateString('en-US', {
+                  month: 'long',
+                  year: 'numeric',
+                }).toUpperCase()
+              : 'LOADING...'
           }
         </Text>
 
