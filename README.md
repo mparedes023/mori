@@ -12,7 +12,7 @@ Whether you're building your reading list or keeping track of your latest read, 
 Mori includes the following planned and developing features:
 
 - **Book Discovery:** Search for books by title, author or keyword using the Google Books API.
-- **Personal Reading Shelves:** Organize books into To Be Read, Currently Reading and Already Read collections.
+- **Personal Reading Shelves:** Organize books into To Be Read, Currently Reading, Did Not Finish, Favourites, and Already Read collections.
 - **Reading Progress:** Track your current page and monitor your reading progress.
 - **Reading Goals:** Set yearly reading goals and keep track of completed books.
 - **Mystery Book Match:** Complete a short survey based on your mood and reading preferences to discover a surprise book recommendation.
