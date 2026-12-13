@@ -1,11 +1,15 @@
-import { View, Text, Image, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
+import { ScrollView, View, Text, Image, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
 import { theme } from '../../constants/theme';
 import { useNavigation } from '@react-navigation/native';
 
 export default function MysteryMatchScreen({}) {
   const navigation = useNavigation();
   return (
-    <View style={styles.container}>
+        <ScrollView
+          style={styles.container}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
 
         <Text style={styles.mysteryTitle}>BLIND DATE WITH A BOOK</Text>
               <View style={styles.mysteryScreenTitleContainer}>
@@ -17,7 +21,7 @@ export default function MysteryMatchScreen({}) {
       </View>
       <View style={styles.stampButtonContainer}>
         <Image source={require('../../../assets/stamps/moriMysteryStamp.png')} style={styles.mysteryStamp}></Image>
-        <TouchableOpacity style={styles.takeQuizButton} onPress={() => navigation.navigate('MysteryMatchQuizScreen')}> <Text style={styles.takeQuizText}>TAKE QUIZ</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.takeQuizButton} onPress={() => navigation.navigate('MysteryMatchQuizScreen')}><Text style={styles.takeQuizText}>TAKE QUIZ</Text></TouchableOpacity>
       </View>
 
       {/* barcode section */}
@@ -29,7 +33,7 @@ export default function MysteryMatchScreen({}) {
         <Text style={styles.ticketText}>TICKET NO. 1141 // MORI ARCHIVE</Text>
       </View>
       
-    </View>
+    </ScrollView>
   );
 }
 
@@ -74,7 +78,7 @@ const styles = StyleSheet.create({
   },
   container:{
     backgroundColor:'#FFFCCD',
-    paddingTop:150,
+    paddingTop:50,
     paddingHorizontal:'7%',
 
     height:'100%',

@@ -629,7 +629,7 @@ nextButton: {
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 20,
-    marginBottom: 100,
+    marginBottom: 10,
     borderRadius: 8,
     flex: 1,
 },
@@ -716,7 +716,7 @@ errorText: {
 restartButton: {
     padding: 15,
     marginTop: 10,
-    marginBottom:47,
+    marginBottom:150,
 },
 
 restartButtonText: {

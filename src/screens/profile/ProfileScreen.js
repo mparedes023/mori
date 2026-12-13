@@ -429,14 +429,14 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: theme.profile.background,
     paddingHorizontal: 20,
-    paddingTop: 20,
+    paddingTop: 0,
     paddingBottom: 120,
   },
 
   topRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    marginTop: 70,
+    marginTop: 20,
   },
 
   editProfileButton: {
