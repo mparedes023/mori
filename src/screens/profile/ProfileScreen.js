@@ -6,12 +6,17 @@ import {
   ActivityIndicator,
   StyleSheet,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 
 import { theme } from '../../constants/theme';
 import { useNavigation } from '@react-navigation/native';
 import { useUser } from '../../context/UserContext';
 import { useSelector } from 'react-redux';
+
+import { signOut } from 'firebase/auth';
+import { auth } from '../../config/firebase';
+import { Feather } from '@expo/vector-icons';
 
 export default function ProfileScreen() {
   const navigation = useNavigation();
@@ -76,6 +81,35 @@ export default function ProfileScreen() {
     );
   }
 
+  const handleLogout = () => {
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to log out?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Logout',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await signOut(auth);
+
+              navigation.getParent()?.getParent()?.reset({
+                index: 0,
+                routes: [{ name: 'Auth' }],
+              });
+            } catch (error) {
+              Alert.alert('Error', 'Unable to log out. Please try again.');
+            }
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <ScrollView
       style={styles.screen}
@@ -131,9 +165,9 @@ export default function ProfileScreen() {
           MEMBER SINCE: {
             userData?.memberSince?.toDate
               ? userData.memberSince.toDate().toLocaleDateString('en-US', {
-                  month: 'long',
-                  year: 'numeric',
-                }).toUpperCase()
+                month: 'long',
+                year: 'numeric',
+              }).toUpperCase()
               : 'LOADING...'
           }
         </Text>
@@ -252,6 +286,15 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.dashedLine} />
+
+        <TouchableOpacity
+          style={styles.logoutButton}
+          onPress={handleLogout}
+        >
+          <Feather name="log-out" size={18} color="#572D35" />
+
+          <Text style={styles.logoutText}>LOGOUT</Text>
+        </TouchableOpacity>
 
         <View style={styles.viewContainer}>
           <TouchableOpacity
@@ -474,4 +517,26 @@ const styles = StyleSheet.create({
   stars: {
     marginTop: 10,
   },
+
+  logoutButton: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: '#EAD6D9',
+  borderWidth: 1,
+  borderColor: '#572D35',
+  borderRadius: 10,
+  paddingVertical: 14,
+  marginHorizontal: 20,
+  marginTop: 25,
+  marginBottom: 25,
+  gap: 10,
+},
+
+logoutText: {
+  fontFamily: theme.fonts.bold,
+  fontSize: 14,
+  color: '#572D35',
+  letterSpacing: 2,
+},
 });
