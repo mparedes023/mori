@@ -127,18 +127,14 @@ export default function ProfileScreen() {
             userData?.name?.replace(/\s+/g, '').toUpperCase() ||
             'USERNAME'}
         </Text>
-
         <Text style={styles.receiptSubHeader}>
           MEMBER SINCE: {
             userData?.memberSince?.toDate
-              ? userData.memberSince
-                  .toDate()
-                  .toLocaleDateString('en-CA', {
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                  .toUpperCase()
-              : '---'
+              ? userData.memberSince.toDate().toLocaleDateString('en-US', {
+                  month: 'long',
+                  year: 'numeric',
+                }).toUpperCase()
+              : 'LOADING...'
           }
         </Text>
 
@@ -429,14 +425,14 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: theme.profile.background,
     paddingHorizontal: 20,
-    paddingTop: 20,
+    paddingTop: 0,
     paddingBottom: 120,
   },
 
   topRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    marginTop: 70,
+    marginTop: 20,
   },
 
   editProfileButton: {

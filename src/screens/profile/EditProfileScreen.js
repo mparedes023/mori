@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
 
   editTitle: {
     fontFamily: theme.fonts.bold,
-    marginTop: 50,
+    marginTop: 10,
     marginBottom: 30,
     fontSize: 25,
   },
