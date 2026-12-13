@@ -17,7 +17,7 @@ Mori includes the following planned and developing features:
 - **Reading Goals:** Set yearly reading goals and keep track of completed books.
 - **Mystery Book Match:** Complete a short survey based on your mood and reading preferences to discover a surprise book recommendation.
 - **Favourites:** Save favourite books and organize your personal collection.
-- **User Profiles:** Customize your profile with your name, username and bio.
+- **User Profiles:** Customize your profile with your name, profile picture, bio, favourite book genre, and favourite book.
 - **Cloud Storage:** Store personal reading collections and preferences using Firebase Cloud Firestore.
 
 ## Technologies
