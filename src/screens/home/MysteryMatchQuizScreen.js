@@ -336,7 +336,7 @@ const quizQuestions = [
                         </Text>
 
                         <Pressable
-                            style={styles.nextButton}
+                            style={styles.nextMatchButton}
                             onPress={handleAnotherBook}
                         >
                             <Text style={styles.buttonText}>
@@ -368,7 +368,7 @@ const quizQuestions = [
                         </Text>
 
                         <Pressable
-                            style={styles.nextButton}
+                            style={styles.nextMatchButton}
                             onPress={handleAnotherBook}
                         >
                             <Text style={styles.buttonText}>
@@ -624,6 +624,16 @@ navigationContainer: {
 },
 
 nextButton: {
+    backgroundColor: '#325026',
+    padding: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 20,
+    marginBottom: 100,
+    borderRadius: 8,
+    flex: 1,
+},
+nextMatchButton: {
     backgroundColor: '#325026',
     padding: 17,
     alignItems: 'center',
